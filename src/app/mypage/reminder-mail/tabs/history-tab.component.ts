@@ -132,18 +132,18 @@ export class HistoryTabComponent {
   private readonly service = inject(ReminderMailService);
   private readonly destroyRef = inject(DestroyRef);
   private request?: Subscription;
-  private wasCapped = false;
+  private readonly wasCapped = signal(false);
+  /** Changes when the first load turns out to be capped, so dates chosen before that still apply. */
+  private readonly requestPeriod = computed(() => {
+    if (!this.wasCapped()) return NO_RANGE;
+    return this.mode() === 'list' ? this.range() : this.calendarPeriod(this.month());
+  });
 
   constructor() {
     effect(() => {
       this.store.version();
-      const mode = this.mode();
-      const range = this.range();
-      const month = this.month();
-      untracked(() => {
-        const period = mode === 'list' ? range : this.calendarPeriod(month);
-        this.load(this.wasCapped ? period : NO_RANGE);
-      });
+      const period = this.requestPeriod();
+      untracked(() => this.load(period));
     });
   }
 
@@ -181,7 +181,7 @@ export class HistoryTabComponent {
         next: (pages) => {
           this.mails.set(pages.flatMap((page) => page.data));
           this.total.set(pages[0].total);
-          this.wasCapped ||= this.isCapped();
+          if (this.isCapped()) this.wasCapped.set(true);
         },
         error: (error) => this.store.showError(error)
       });

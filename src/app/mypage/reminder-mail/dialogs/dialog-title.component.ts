@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { MatDialogRef } from '@angular/material/dialog';
 import { ReminderMailStore } from '../reminder-mail.store';
 
 @Component({
@@ -9,6 +10,7 @@ import { ReminderMailStore } from '../reminder-mail.store';
       type="button"
       class="btn ghost icon dialog-close"
       mat-dialog-close
+      [disabled]="dialogRef.disableClose"
       [attr.aria-label]="t().close"
     >
       <mat-icon>close</mat-icon>
@@ -17,5 +19,7 @@ import { ReminderMailStore } from '../reminder-mail.store';
   standalone: false
 })
 export class DialogTitleComponent {
+  /** Set while a request runs, so the dialog cannot be opened again and sent twice. */
+  readonly dialogRef = inject(MatDialogRef);
   readonly t = inject(ReminderMailStore).t;
 }
