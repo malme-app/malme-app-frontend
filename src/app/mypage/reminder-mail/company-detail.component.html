@@ -156,11 +156,14 @@
       <button
         type="button"
         class="btn"
-        [disabled]="!enabledCount() || !company()?.expirationDate"
+        [disabled]="!!resendBlock()"
         (click)="resend()"
       >
         <mat-icon aria-hidden="true">mail_outline</mat-icon>{{ t().resend }}
       </button>
+      @if (resendBlock(); as reason) {
+      <p class="muted">{{ reason }}</p>
+      }
     </section>
 
     <section class="card">

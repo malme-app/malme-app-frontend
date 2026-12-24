@@ -67,6 +67,12 @@ export class CompanyDetailComponent {
   readonly enabledCount = computed(() =>
     this.store.enabledCount(this.detail() ?? { recipients: [] })
   );
+  /** Why the reminder cannot be sent now, or empty when it can. */
+  readonly resendBlock = computed(() => {
+    const company = this.company();
+    if (!company?.expirationDate || company.expired) return this.t().resendNoContract;
+    return this.enabledCount() ? '' : this.t().resendNoRecipient;
+  });
   readonly lastRun = computed(() => this.detail()?.runs[0]);
   /** The contract card shows the first one, the latest. */
   readonly otherContracts = computed(() => (this.detail()?.contracts ?? []).slice(1));

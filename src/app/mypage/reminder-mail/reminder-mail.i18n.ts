@@ -240,6 +240,7 @@ const ja = {
   recipientOff: '宛先をオフに変更',
 
   noteHint: 'お客様の回答や依頼を記録します。',
+  noteEmpty: '連絡状況を変更するか、メモまたは Slack リンクを入力してください。',
   noteStopHint: '記録だけではメールは止まりません。停止するには、会社画面で宛先をオフにしてください。',
   slackLink: 'Slackメッセージのリンク（任意）',
   slackInvalid: 'https://〇〇.slack.com/ で始まるリンクを入力してください。',
@@ -249,6 +250,8 @@ const ja = {
   lastOneOff: 'この宛先をオフにすると、この会社には更新のお知らせが届かなくなります。',
   changeReason: '変更理由',
   resendTitle: '更新リマインドメールの再送',
+  resendNoContract: '有効な契約がないため、再送できません。',
+  resendNoRecipient: '送信がオンの宛先がないため、再送できません。',
   sendDisabled: 'この環境ではメール送信が無効のため、送信できません。',
   redirected: 'テスト環境のため、お客様には届かず、テスト用アドレスにのみ送信されます。',
   subject: '件名',
@@ -518,6 +521,7 @@ const vi: Labels = {
   recipientOff: 'Đã tắt người nhận',
 
   noteHint: 'Ghi lại câu trả lời hoặc yêu cầu của khách hàng.',
+  noteEmpty: 'Hãy đổi tình trạng, hoặc nhập ghi chú hay liên kết Slack.',
   noteStopHint: 'Ghi chú này không tự ngừng mail. Muốn ngừng, hãy tắt người nhận ở màn hình công ty.',
   slackLink: 'Liên kết tin nhắn Slack (không bắt buộc)',
   slackInvalid: 'Nhập liên kết bắt đầu bằng https://….slack.com/',
@@ -527,6 +531,8 @@ const vi: Labels = {
   lastOneOff: 'Nếu tắt người nhận này, công ty sẽ không còn nhận được mail nhắc gia hạn.',
   changeReason: 'Lý do thay đổi',
   resendTitle: 'Gửi lại mail nhắc gia hạn',
+  resendNoContract: 'Công ty không có hợp đồng còn hạn nên không gửi lại được.',
+  resendNoRecipient: 'Không có người nhận đang bật nên không gửi lại được.',
   sendDisabled: 'Môi trường này đang tắt gửi mail nên không gửi được.',
   redirected: 'Đây là môi trường test: mail chỉ tới địa chỉ test, không tới khách hàng.',
   subject: 'Tiêu đề',
