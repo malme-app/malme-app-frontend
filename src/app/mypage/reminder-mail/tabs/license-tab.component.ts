@@ -99,7 +99,8 @@ export class LicenseTabComponent {
         !values['next'] &&
         matches(values['company'], run.companyName) &&
         (!values['change'] || this.changeOf(run) === values['change']) &&
-        (!values['result'] || this.hasProblem(run) === (values['result'] === 'problem'))
+        (!values['result'] ||
+          (values['result'] === 'problem' ? this.hasProblem(run) : run.status === values['result']))
     );
   });
   readonly upcoming = computed(() => {
@@ -125,21 +126,22 @@ export class LicenseTabComponent {
         detail: event.planNames.join(', ')
       };
     });
-    const problems = this.matchingRuns()
-      .filter((run) => this.hasProblem(run))
+    // Past runs would crowd the calendar, so only problems show unless a result is picked.
+    const pastRuns = this.matchingRuns()
+      .filter((run) => !!this.values()['result'] || this.hasProblem(run))
       .map((run): CalendarEvent => {
         const [date, time] = jstDateTime(run.createAt).split(' ');
         return {
           date,
           time,
-          tone: 'yellow',
-          label: t.reasons.license_error,
+          tone: this.hasProblem(run) ? 'yellow' : this.store.runBadge(run.status).tone,
+          label: this.hasProblem(run) ? t.reasons.license_error : t.runStatuses[run.status],
           companyId: run.companyId,
           companyName: run.companyName,
           detail: t.runActions[run.action]
         };
       });
-    return [...problems, ...planned];
+    return [...pastRuns, ...planned];
   });
   readonly count = computed(() =>
     this.mode() === 'list'
@@ -153,11 +155,15 @@ export class LicenseTabComponent {
         ...this.allRuns().map((run) => jstDate(run.createAt))
       ])
   );
-  readonly legend = computed(() => [
-    { tone: 'green' as const, label: this.t().turnOn },
-    { tone: 'red' as const, label: this.t().turnOff },
-    { tone: 'yellow' as const, label: this.t().reasons.license_error }
-  ]);
+  readonly legend = computed(() =>
+    this.values()['result'] === 'success'
+      ? [{ tone: 'green' as const, label: this.t().runStatuses.success }]
+      : [
+          { tone: 'green' as const, label: this.t().turnOn },
+          { tone: 'red' as const, label: this.t().turnOff },
+          { tone: 'yellow' as const, label: this.t().reasons.license_error }
+        ]
+  );
   readonly totals = computed(() => {
     const t = this.t();
     const count = (action: string) =>
