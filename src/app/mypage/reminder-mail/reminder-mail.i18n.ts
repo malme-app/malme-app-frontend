@@ -13,7 +13,6 @@ const ja = {
   support: 'Malme サポート',
   title: '顧客メール管理',
   globalSearch: '会社名・メールアドレスで検索',
-  language: '表示言語',
   back: 'ダッシュボードへ戻る',
   tabs: {
     attention: '対応が必要',
@@ -258,7 +257,7 @@ const ja = {
   previewBody: 'メール本文のプレビュー',
   attachments: '添付ファイル',
   sendMail: 'メールを送信',
-  summaryHint: 'Slackに貼り付ける概要の言語を選択してください。',
+  summaryHint: 'Slackなどに貼り付けられる概要です。',
   copy: 'コピー',
   period: '契約期間',
   remainingDays: '残り日数',
@@ -293,7 +292,6 @@ const vi: Labels = {
   support: 'Hỗ trợ Malme',
   title: 'Quản lý mail khách hàng',
   globalSearch: 'Tìm theo tên công ty hoặc email',
-  language: 'Ngôn ngữ hiển thị',
   back: 'Về dashboard',
   tabs: {
     attention: 'Cần xử lý',
@@ -539,7 +537,7 @@ const vi: Labels = {
   previewBody: 'Xem trước nội dung mail',
   attachments: 'Tệp đính kèm',
   sendMail: 'Gửi mail',
-  summaryHint: 'Chọn ngôn ngữ của phần tóm tắt để dán vào Slack.',
+  summaryHint: 'Phần tóm tắt để dán vào Slack.',
   copy: 'Copy',
   period: 'Thời hạn hợp đồng',
   remainingDays: 'Số ngày còn lại',

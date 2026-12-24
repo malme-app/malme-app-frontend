@@ -24,6 +24,10 @@ export interface Badge {
   label: string;
 }
 
+/**
+ * Japanese is the only language offered on the page. Vietnamese is for support staff, from the console:
+ * localStorage.setItem('reminder-mail-language', 'vi'), then reload. Remove the key to go back.
+ */
 const LANGUAGE_KEY = 'reminder-mail-language';
 const CONTACT_TONES: Record<ContactStatus, Tone> = {
   renewing: 'green',
@@ -66,11 +70,6 @@ export class ReminderMailStore {
       this.companyId.set(Number(query.get('company')) || null);
     });
     this.loadCompanies();
-  }
-
-  setLanguage(language: Language) {
-    this.language.set(language);
-    localStorage.setItem(LANGUAGE_KEY, language);
   }
 
   openTab(tab: Tab) {

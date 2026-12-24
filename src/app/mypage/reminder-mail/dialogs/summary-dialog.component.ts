@@ -1,7 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { CompanyDetail, ReminderCompany } from 'src/app/service/reminder-mail.service';
-import { LABELS, Language } from '../reminder-mail.i18n';
 import { ReminderMailStore } from '../reminder-mail.store';
 import { jstDate } from '../reminder-mail.util';
 
@@ -10,7 +9,7 @@ export interface SummaryDialogData {
   detail: CompanyDetail;
 }
 
-/** Short text about one company, in the language of the person who will read it. */
+/** Short text about one company, ready to paste into a message. */
 @Component({
   selector: 'app-summary-dialog',
   templateUrl: './summary-dialog.component.html',
@@ -19,12 +18,11 @@ export interface SummaryDialogData {
 export class SummaryDialogComponent {
   readonly store = inject(ReminderMailStore);
   readonly t = this.store.t;
-  readonly language = signal<Language>(this.store.language());
-  readonly text = computed(() => this.buildText(this.language()));
+  readonly text = computed(() => this.buildText());
   private readonly data = inject<SummaryDialogData>(MAT_DIALOG_DATA);
 
-  private buildText(language: Language): string {
-    const t = LABELS[language];
+  private buildText(): string {
+    const t = this.t();
     const { company, detail } = this.data;
     const slackUrl = [...detail.notes, ...detail.changes]
       .filter((item) => item.slackUrl)

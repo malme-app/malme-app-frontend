@@ -8,7 +8,12 @@ import { ReminderMailService } from 'src/app/service/reminder-mail.service';
 import { ReminderMailStore } from './reminder-mail.store';
 
 describe('ReminderMailStore', () => {
-  function stateAfter(status: number) {
+  const languageKey = 'reminder-mail-language';
+
+  beforeEach(() => localStorage.removeItem(languageKey));
+  afterEach(() => localStorage.removeItem(languageKey));
+
+  function storeAfter(status: number) {
     TestBed.configureTestingModule({
       providers: [
         ReminderMailStore,
@@ -22,14 +27,28 @@ describe('ReminderMailStore', () => {
         { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({})) } }
       ]
     });
-    return TestBed.inject(ReminderMailStore).state();
+    return TestBed.inject(ReminderMailStore);
   }
 
   it('tells a missing permission apart from a failed load', () => {
-    expect(stateAfter(403)).toBe('forbidden');
+    expect(storeAfter(403).state()).toBe('forbidden');
   });
 
   it('keeps the retry state for other errors', () => {
-    expect(stateAfter(500)).toBe('failed');
+    expect(storeAfter(500).state()).toBe('failed');
+  });
+
+  it('is Japanese unless the browser storage asks for Vietnamese', () => {
+    expect(storeAfter(500).language()).toBe('ja');
+  });
+
+  it('is Vietnamese when the browser storage asks for it', () => {
+    localStorage.setItem(languageKey, 'vi');
+    expect(storeAfter(500).language()).toBe('vi');
+  });
+
+  it('ignores any other stored language', () => {
+    localStorage.setItem(languageKey, 'en');
+    expect(storeAfter(500).language()).toBe('ja');
   });
 });

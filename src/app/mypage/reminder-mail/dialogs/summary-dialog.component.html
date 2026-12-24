@@ -1,24 +1,6 @@
 <app-dialog-title>{{ t().copySummary }}</app-dialog-title>
 <mat-dialog-content>
   <p class="muted">{{ t().summaryHint }}</p>
-  <div class="pills" role="group" [attr.aria-label]="t().language">
-    <button
-      type="button"
-      [class.active]="language() === 'ja'"
-      [attr.aria-pressed]="language() === 'ja'"
-      (click)="language.set('ja')"
-    >
-      日本語
-    </button>
-    <button
-      type="button"
-      [class.active]="language() === 'vi'"
-      [attr.aria-pressed]="language() === 'vi'"
-      (click)="language.set('vi')"
-    >
-      Tiếng Việt
-    </button>
-  </div>
   <textarea
     class="input"
     rows="11"
