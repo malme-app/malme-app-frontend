@@ -81,6 +81,11 @@
 
     @switch (store.state()) { @case ('loading') {
     <mat-spinner diameter="40" class="center"></mat-spinner>
+    } @case ('forbidden') {
+    <div class="card empty">
+      <p>{{ t().forbidden }}</p>
+      <a class="btn outline" routerLink="/dashboard">{{ t().back }}</a>
+    </div>
     } @case ('failed') {
     <div class="card empty">
       <p>{{ t().loadError }}</p>

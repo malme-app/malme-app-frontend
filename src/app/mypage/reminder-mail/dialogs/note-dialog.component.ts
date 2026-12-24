@@ -26,6 +26,11 @@ export class NoteDialogComponent extends BaseDialog {
     return !this.slackUrl.trim() || isSlackUrl(this.slackUrl.trim());
   }
 
+  /** A record needs a new status, a memo or a link, so the timeline gets no empty rows. */
+  get isEmpty(): boolean {
+    return this.status === this.data.status && !this.note.trim() && !this.slackUrl.trim();
+  }
+
   submit() {
     const { status, note, slackUrl } = this;
     this.save(

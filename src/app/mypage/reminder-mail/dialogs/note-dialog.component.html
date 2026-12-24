@@ -28,6 +28,8 @@
   </label>
   @if (!isSlackValid) {
   <p class="danger">{{ t().slackInvalid }}</p>
+  } @if (isEmpty) {
+  <p class="muted">{{ t().noteEmpty }}</p>
   } @if (error()) {
   <p class="danger" role="alert">{{ error() }}</p>
   }
@@ -36,7 +38,12 @@
   <button type="button" class="btn outline" mat-dialog-close [disabled]="isBusy()">
     {{ t().cancel }}
   </button>
-  <button type="button" class="btn" [disabled]="isBusy() || !isSlackValid" (click)="submit()">
+  <button
+    type="button"
+    class="btn"
+    [disabled]="isBusy() || !isSlackValid || isEmpty"
+    (click)="submit()"
+  >
     {{ t().save }}
   </button>
 </mat-dialog-actions>

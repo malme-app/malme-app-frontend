@@ -45,7 +45,7 @@ export class ReminderMailStore {
   readonly t = computed(() => LABELS[this.language()]);
   readonly today = signal(todayJst());
   readonly companies = signal<ReminderCompany[]>([]);
-  readonly state = signal<'loading' | 'ready' | 'failed'>('loading');
+  readonly state = signal<'loading' | 'ready' | 'failed' | 'forbidden'>('loading');
   /** Goes up after every change, so each screen loads its data again. */
   readonly version = signal(0);
   // Kept in the address so that reload and the browser's back button work.
@@ -167,6 +167,11 @@ export class ReminderMailStore {
           this.state.set('ready');
         },
         error: (error) => {
+          if (error.status === 403) {
+            this.companies.set([]);
+            this.state.set('forbidden');
+            return;
+          }
           if (this.state() !== 'ready') this.state.set('failed');
           this.showError(error);
         }
