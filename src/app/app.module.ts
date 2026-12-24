@@ -39,6 +39,23 @@ import { LogLevel as LogLevelMasl } from "@azure/msal-browser";
 import { httpInterceptorProviders } from './interceptors/auth.interceptor';
 import { ConfirmDialogComponent } from './confirm-dialog/confirm-dialog.component';
 import { UserComponent } from './mypage/user/user.component';
+import { ReminderMailComponent } from './mypage/reminder-mail/reminder-mail.component';
+import { AttentionTabComponent } from './mypage/reminder-mail/tabs/attention-tab.component';
+import { CompaniesTabComponent } from './mypage/reminder-mail/tabs/companies-tab.component';
+import { HistoryTabComponent } from './mypage/reminder-mail/tabs/history-tab.component';
+import { LicenseTabComponent } from './mypage/reminder-mail/tabs/license-tab.component';
+import { CompanyDetailComponent } from './mypage/reminder-mail/company-detail.component';
+import { DateRangePickerComponent } from './mypage/reminder-mail/parts/date-range-picker.component';
+import { FilterBarComponent } from './mypage/reminder-mail/parts/filter-bar.component';
+import { MonthCalendarComponent } from './mypage/reminder-mail/parts/month-calendar.component';
+import { ViewSwitchComponent } from './mypage/reminder-mail/parts/view-switch.component';
+import { DialogTitleComponent } from './mypage/reminder-mail/dialogs/dialog-title.component';
+import { NoteDialogComponent } from './mypage/reminder-mail/dialogs/note-dialog.component';
+import { ResendDialogComponent } from './mypage/reminder-mail/dialogs/resend-dialog.component';
+import { ResyncDialogComponent } from './mypage/reminder-mail/dialogs/resync-dialog.component';
+import { SummaryDialogComponent } from './mypage/reminder-mail/dialogs/summary-dialog.component';
+import { ToggleDialogComponent } from './mypage/reminder-mail/dialogs/toggle-dialog.component';
+import { SortHeaderComponent, TablePagerComponent } from './mypage/reminder-mail/parts/table-parts.component';
 
 export function loggerCallback(logLevel: LogLevelMasl, message: string) {
   // console.log(message);
@@ -107,7 +124,25 @@ export function initializeMsal(msalService: MsalService): () => Promise<void> {
     HeaderComponent,
     FooterComponent,
     ConfirmDialogComponent,
-    UserComponent
+    UserComponent,
+    ReminderMailComponent,
+    AttentionTabComponent,
+    CompaniesTabComponent,
+    HistoryTabComponent,
+    LicenseTabComponent,
+    CompanyDetailComponent,
+    DateRangePickerComponent,
+    FilterBarComponent,
+    MonthCalendarComponent,
+    ViewSwitchComponent,
+    DialogTitleComponent,
+    NoteDialogComponent,
+    ResendDialogComponent,
+    ResyncDialogComponent,
+    SummaryDialogComponent,
+    ToggleDialogComponent,
+    SortHeaderComponent,
+    TablePagerComponent
   ],
   imports: [
     BrowserModule,

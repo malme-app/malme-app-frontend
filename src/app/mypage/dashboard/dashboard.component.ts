@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { UserInfoService } from 'src/app/providers/user-info.service';
 import { environment } from 'src/environments/environment';
 import { HttpClient } from '@angular/common/http';
+import { MALME_COMPANY_ID } from 'src/app/service/reminder-mail.service';
 @Component({
   selector: 'app-dashboard',
   templateUrl: './dashboard.component.html',
@@ -12,6 +13,7 @@ export class DashboardComponent implements OnInit {
   currentPlanNameList = [];
   isLoading = true;
   public isAdmin : boolean = false;
+  public isMalmeStaff = false;
   constructor(public userInfo: UserInfoService, private http: HttpClient) { }
 
   ngOnInit() {
@@ -27,6 +29,9 @@ export class DashboardComponent implements OnInit {
 
     this.userInfo.userInfo$.subscribe(() => {
       this.isAdmin = this.userInfo.checkAdminRole();
+      const profile = this.userInfo.systemProfile;
+      this.isMalmeStaff =
+        profile?.group?.id === MALME_COMPANY_ID && !!profile.roles?.includes('Admin');
     })
   }
 

@@ -1,0 +1,50 @@
+<div class="card filters">
+  <div class="filter-grid">
+    @if (showRange()) {
+    <div class="field wide">
+      <span class="label">{{ dateLabel() }}</span>
+      <app-date-range-picker [label]="dateLabel()" [marks]="marks()" [(range)]="range" />
+    </div>
+    } @for (field of fields(); track field.key) {
+    <label class="field">
+      <span class="label">{{ field.label }}</span>
+      @if (field.options) {
+      <select
+        class="input"
+        [ngModel]="values()[field.key] ?? ''"
+        (ngModelChange)="setValue(field.key, $event)"
+      >
+        <option value="">{{ t().all }}</option>
+        @for (option of field.options; track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+      } @else {
+      <input
+        type="search"
+        class="input"
+        [placeholder]="field.placeholder ?? ''"
+        [ngModel]="values()[field.key] ?? ''"
+        (ngModelChange)="setValue(field.key, $event)"
+      />
+      }
+    </label>
+    }
+  </div>
+  <div class="filter-foot">
+    <strong aria-live="polite">{{ t().results(count()) }}</strong>
+    @for (chip of chips(); track chip.key) {
+    <button
+      type="button"
+      class="chip"
+      [attr.aria-label]="t().removeFilter + ' ' + chip.text"
+      (click)="remove(chip.key)"
+    >
+      {{ chip.text }} <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+    }
+    <button type="button" class="btn ghost end" [disabled]="!chips().length" (click)="clear()">
+      {{ t().clearFilters }}
+    </button>
+  </div>
+</div>

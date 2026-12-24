@@ -1,0 +1,71 @@
+.cdk-overlay-pane.mm {
+  --mat-dialog-container-shape: 8px;
+  --mat-dialog-subhead-size: 18px;
+  --mat-dialog-subhead-weight: 600;
+
+  .dialog-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+  }
+
+  .mat-mdc-dialog-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    max-height: 68vh;
+    padding-top: 4px;
+    padding-bottom: 20px;
+    color: #0f172a;
+    font-size: 14px;
+    letter-spacing: normal;
+    line-height: 1.5;
+  }
+
+  .mat-mdc-dialog-actions {
+    gap: 8px;
+    padding: 14px 24px;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  .pills {
+    justify-self: start;
+  }
+
+  .mail-body {
+    max-height: 280px;
+    margin-top: -12px;
+    padding: 16px;
+    overflow: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+
+  .check-list {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+
+    label {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+
+      + label {
+        border-top: 1px solid #e2e8f0;
+      }
+
+      &.disabled {
+        color: #64748b;
+        cursor: not-allowed;
+      }
+    }
+
+    > p {
+      padding: 12px;
+    }
+  }
+}

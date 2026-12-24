@@ -1,0 +1,120 @@
+<div class="tab-head">
+  <div>
+    <h2>{{ t().tabs.companies }}</h2>
+    <p>{{ t().companiesHint }}</p>
+  </div>
+  <div class="row">
+    <button type="button" class="btn outline" [disabled]="!companies().length" (click)="exportCsv()">
+      <mat-icon aria-hidden="true">file_download</mat-icon>{{ t().exportExcel }}
+    </button>
+    <app-view-switch [(mode)]="mode" />
+  </div>
+</div>
+
+<app-filter-bar
+  [dateLabel]="t().endDate"
+  [showRange]="mode() === 'list'"
+  [marks]="marks()"
+  [fields]="fields()"
+  [count]="count()"
+  [(range)]="range"
+  [(values)]="values"
+/>
+
+<div class="totals">
+  @for (total of totals(); track total.value) {
+  <button
+    type="button"
+    class="total {{ total.tone }}"
+    [class.active]="values()['mail'] === total.value"
+    [attr.aria-pressed]="values()['mail'] === total.value"
+    (click)="toggleTotal(total.value)"
+  >
+    {{ total.label }} <strong>{{ total.count }}</strong>
+  </button>
+  }
+</div>
+
+@if (mode() === 'calendar') {
+<app-month-calendar [(month)]="month" [events]="events()" [legend]="legend()" />
+} @else {
+<div class="card table-card">
+  <div class="table-box">
+    <table>
+      <thead>
+        <tr>
+          <th appSort="company" [view]="view">{{ t().company }}</th>
+          <th appSort="plan" [view]="view">{{ t().plan }}</th>
+          <th appSort="end" [view]="view">{{ t().endDate }}</th>
+          <th appSort="contact" [view]="view">{{ t().contact }}</th>
+          <th appSort="mail" [view]="view">{{ t().autoMail }}</th>
+          <th appSort="next" [view]="view">{{ t().nextSend }}</th>
+          <th appSort="last" [view]="view">{{ t().lastSent }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (company of view.rows(); track company.companyId) {
+        <tr>
+          <td class="name">
+            <button
+              type="button"
+              class="link"
+              [title]="store.companyLabel(company)"
+              (click)="store.openCompany(company.companyId)"
+            >
+              <span class="truncate">{{ store.companyLabel(company) }}</span>
+              <mat-icon aria-hidden="true">north_east</mat-icon>
+            </button>
+          </td>
+          <td>
+            @if (company.planName) {
+            {{ company.planName }}
+            <small>{{ t().licenses(company.licenseCount) }}</small>
+            } @else {
+            <span class="muted">{{ t().noContract }}</span>
+            }
+          </td>
+          <td class="nowrap">
+            {{ company.expirationDate ?? '—' }}
+            @if (company.daysLeft !== null) {
+            <small [class.danger]="company.daysLeft < 0">{{ t().daysLeft(company.daysLeft) }}</small>
+            }
+          </td>
+          <td>
+            @let contact = store.contactBadge(company.contactStatus);
+            <span class="pill {{ contact.tone }}">{{ contact.label }}</span>
+          </td>
+          <td>
+            @let enabled = store.enabledCount(company);
+            <span class="pill" [class.green]="enabled" [class.grey]="!enabled" [class.dot]="enabled">
+              {{ enabled ? t().on : t().off }} {{ enabled }} / {{ company.recipients.length }}
+            </span>
+          </td>
+          <td class="nowrap">
+            @if (!company.nextReminderDate) {
+            <span class="muted">{{ t().notPlanned }}</span>
+            } @else {
+            {{ company.nextReminderDate }}
+            @if (!enabled) {
+            <small class="danger">{{ t().willNotSend }}</small>
+            } }
+          </td>
+          <td class="nowrap">
+            @if (company.lastSentAt) {
+            {{ jstDate(company.lastSentAt) }}
+            } @else {
+            <span class="muted">{{ t().neverSent }}</span>
+            }
+          </td>
+        </tr>
+        } @empty {
+        <tr>
+          <td colspan="7" class="empty">{{ t().companiesEmpty }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-table-pager [view]="view" />
+</div>
+}

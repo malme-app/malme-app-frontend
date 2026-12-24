@@ -1,0 +1,88 @@
+<div class="tab-head">
+  <div>
+    <h2>{{ t().attentionTitle }}</h2>
+    <p>{{ t().attentionHint }}</p>
+  </div>
+  <span class="chip static">{{ store.today() }} · {{ t().today }}</span>
+</div>
+
+<div class="counters">
+  @for (counter of counters(); track counter.reason) {
+  <button
+    type="button"
+    class="counter"
+    [class.active]="filter() === counter.reason"
+    [attr.aria-pressed]="filter() === counter.reason"
+    (click)="toggleFilter(counter.reason)"
+  >
+    <mat-icon class="{{ counter.tone }}" aria-hidden="true">{{ counter.icon }}</mat-icon>
+    <span>
+      {{ t().reasons[counter.reason] }}
+      <strong>{{ counter.count }}</strong>
+    </span>
+  </button>
+  }
+</div>
+
+<div class="card table-card">
+  <div class="card-head">
+    <h3>
+      {{ t().attentionTable }}
+      <span class="pill grey">{{ t().items(companies().length) }}</span>
+    </h3>
+  </div>
+  <div class="table-box">
+    <table>
+      <thead>
+        <tr>
+          <th appSort="reason" [view]="view">{{ t().reason }}</th>
+          <th appSort="company" [view]="view">{{ t().company }}</th>
+          <th appSort="end" [view]="view">{{ t().endDate }}</th>
+          <th>{{ t().memo }}</th>
+          <th>{{ t().action }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (company of view.rows(); track company.companyId) {
+        <tr>
+          <td>
+            <div class="stack">
+              @for (reason of company.reasons; track reason) {
+              <span class="pill {{ tone(reason) }}">{{ t().reasons[reason] }}</span>
+              }
+            </div>
+          </td>
+          <td class="name">
+            <button type="button" class="link" (click)="store.openCompany(company.companyId)">
+              {{ store.companyLabel(company) }}
+            </button>
+          </td>
+          <td class="nowrap">
+            {{ company.expirationDate ?? '—' }}
+            @if (company.daysLeft !== null) {
+            <small [class.danger]="company.daysLeft < 0">{{ t().daysLeft(company.daysLeft) }}</small>
+            }
+          </td>
+          <td class="text">{{ t().reasonHints[company.reasons[0]] }}</td>
+          <td class="nowrap">
+            @if (canResend(company)) {
+            <button type="button" class="btn small" (click)="resend(company)">
+              <mat-icon aria-hidden="true">mail_outline</mat-icon>{{ t().resend }}
+            </button>
+            } @else {
+            <button type="button" class="btn small" (click)="store.openCompany(company.companyId)">
+              <mat-icon aria-hidden="true">arrow_forward</mat-icon>{{ t().openCompany }}
+            </button>
+            }
+          </td>
+        </tr>
+        } @empty {
+        <tr>
+          <td colspan="5" class="empty">{{ t().attentionEmpty }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-table-pager [view]="view" />
+</div>

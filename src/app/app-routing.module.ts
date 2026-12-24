@@ -9,6 +9,7 @@ import { AuthGuard } from './app.authguard';
 import { InvitationComponent } from './invitation/invitation.component';
 import { Dxlogin2023Component } from './dxlogin2023/dxlogin2023.component';
 import { UserComponent } from './mypage/user/user.component';
+import { ReminderMailComponent } from './mypage/reminder-mail/reminder-mail.component';
 
 const routes: Routes = [
   {
@@ -46,6 +47,15 @@ const routes: Routes = [
   {
     path: 'user',
     component: UserComponent,
+    canActivate: [AuthGuard],
+    data: {
+      role: 'Admin'
+    }
+  },
+  {
+    // Malme staff only; the backend answers 403 to every other company's admin.
+    path: 'reminder-mail',
+    component: ReminderMailComponent,
     canActivate: [AuthGuard],
     data: {
       role: 'Admin'

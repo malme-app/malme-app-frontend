@@ -1,0 +1,70 @@
+<app-dialog-title>{{ t().resyncLicense }}</app-dialog-title>
+<mat-dialog-content>
+  <p class="muted">{{ t().resyncHint }}</p>
+  <p class="box">
+    <strong>{{ companyName }}</strong>
+    @if (access(); as access) {
+    <br />{{ t().resyncAfter }}: {{ store.licenseLabel(access.roles) || t().noLicense }}
+    }
+  </p>
+  @if (access(); as access) { @if (!access.roles.length) {
+  <p class="notice red">{{ t().resyncRevoke }}</p>
+  } @for (product of overSeats(); track product.name) {
+  <p class="notice">{{ t().resyncSeats(product.name, product.users, product.seats) }}</p>
+  }
+  <div class="check-list">
+    @for (user of access.users; track user.id) {
+    <label [class.disabled]="!user.canResync">
+      <input
+        type="checkbox"
+        [checked]="selected().has(user.id)"
+        [disabled]="!user.canResync || isBusy()"
+        (change)="toggle(user.id)"
+      />
+      <span>
+        <strong>{{ user.name || user.email || 'ID ' + user.id }}</strong>
+        <small>{{ user.email }}</small>
+        @if (!user.canResync) {
+        <small>{{ t().cannotResync }}</small>
+        } @else if (user.state === 'error') {
+        <small class="danger">{{ t().azureError }}</small>
+        }
+      </span>
+      <span class="row end">
+        @if (user.state === 'ok') {
+        <span class="pill grey">{{ store.licenseLabel(user.licenses) || t().noLicense }}</span>
+        } @else {
+        <span class="pill grey">?</span>
+        } @if (selected().has(user.id)) {
+        <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+        <span class="pill" [class.green]="access.roles.length" [class.red]="!access.roles.length">
+          {{ store.licenseLabel(access.roles) || t().noLicense }}
+        </span>
+        }
+      </span>
+    </label>
+    } @empty {
+    <p class="muted">{{ t().noUsers }}</p>
+    }
+  </div>
+  } @else if (!error()) {
+  <mat-spinner diameter="32" class="center"></mat-spinner>
+  } @if (error()) {
+  <p class="danger" role="alert">{{ error() }}</p>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button type="button" class="btn outline" mat-dialog-close [disabled]="isBusy()">
+    {{ t().cancel }}
+  </button>
+  @if (access(); as access) {
+  <button
+    type="button"
+    class="btn"
+    [disabled]="isBusy() || !selected().size"
+    (click)="submit(access)"
+  >
+    {{ selected().size ? t().resyncRun(selected().size) : t().selectUsers }}
+  </button>
+  }
+</mat-dialog-actions>

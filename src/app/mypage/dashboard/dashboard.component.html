@@ -81,6 +81,17 @@
             </mat-card-header>
           </mat-card>
         </li>
+        } @if (isMalmeStaff) {
+        <li class="page-item">
+          <mat-card routerLink="/reminder-mail">
+            <mat-card-header>
+              <mat-card-title-group>
+                <mat-icon class="page-icon">forward_to_inbox</mat-icon>
+                <mat-card-title>顧客メール管理</mat-card-title>
+              </mat-card-title-group>
+            </mat-card-header>
+          </mat-card>
+        </li>
         }
         <li class="page-item">
           <mat-card (click)="goTutorial()">
