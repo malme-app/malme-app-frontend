@@ -1,0 +1,40 @@
+<app-dialog-title>{{ enabled ? t().toggleOnTitle : t().toggleOffTitle }}</app-dialog-title>
+<mat-dialog-content>
+  <p class="muted">{{ t().toggleHint }}</p>
+  <p class="box">{{ data.recipient.email }}</p>
+  @if (!enabled && data.isLastOn) {
+  <p class="notice">{{ t().lastOneOff }}</p>
+  }
+  <label class="field">
+    <span class="label">{{ t().changeReason }}</span>
+    <textarea class="input" rows="3" maxlength="500" required [(ngModel)]="reason"></textarea>
+  </label>
+  <label class="field">
+    <span class="label">{{ t().slackLink }}</span>
+    <input
+      type="url"
+      class="input"
+      maxlength="500"
+      placeholder="https://malme.slack.com/archives/…"
+      [(ngModel)]="slackUrl"
+    />
+  </label>
+  @if (!isSlackValid) {
+  <p class="danger">{{ t().slackInvalid }}</p>
+  } @if (error()) {
+  <p class="danger" role="alert">{{ error() }}</p>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button type="button" class="btn outline" mat-dialog-close [disabled]="isBusy()">
+    {{ t().cancel }}
+  </button>
+  <button
+    type="button"
+    class="btn"
+    [disabled]="isBusy() || !reason.trim() || !isSlackValid"
+    (click)="submit()"
+  >
+    {{ t().save }}
+  </button>
+</mat-dialog-actions>

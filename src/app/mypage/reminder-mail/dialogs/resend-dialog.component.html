@@ -1,0 +1,48 @@
+<app-dialog-title>{{ t().resendTitle }}</app-dialog-title>
+<mat-dialog-content>
+  @if (preview(); as mail) { @if (!mail.sendEnabled) {
+  <p class="notice">{{ t().sendDisabled }}</p>
+  } @else if (mail.redirected) {
+  <p class="notice">{{ t().redirected }}</p>
+  }
+  <dl class="facts">
+    <dt>{{ t().company }}</dt>
+    <dd>{{ mail.companyName }}</dd>
+    <dt>{{ t().endDate }}</dt>
+    <dd>{{ mail.expirationDate }}（{{ t().daysLeft(mail.daysLeft) }}）</dd>
+    <dt>{{ t().recipients }}</dt>
+    <dd>
+      @for (email of mail.recipients; track email) {
+      <div>{{ email }}</div>
+      }
+    </dd>
+    <dt>CC</dt>
+    <dd>{{ mail.cc || t().none }}</dd>
+    <dt>{{ t().subject }}</dt>
+    <dd>{{ mail.subject }}</dd>
+    <dt>{{ t().attachments }}</dt>
+    <dd>{{ mail.attachments.join(', ') || t().none }}</dd>
+  </dl>
+  <span class="label">{{ t().previewBody }}</span>
+  <div class="mail-body" [innerHTML]="mail.html"></div>
+  } @else if (!error()) {
+  <mat-spinner diameter="32" class="center"></mat-spinner>
+  } @if (error()) {
+  <p class="danger" role="alert">{{ error() }}</p>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button type="button" class="btn outline" mat-dialog-close [disabled]="isBusy()">
+    {{ t().cancel }}
+  </button>
+  @if (preview(); as mail) {
+  <button
+    type="button"
+    class="btn"
+    [disabled]="isBusy() || !mail.sendEnabled || !mail.recipients.length"
+    (click)="submit(mail)"
+  >
+    {{ t().sendMail }} ({{ mail.recipients.length }})
+  </button>
+  }
+</mat-dialog-actions>

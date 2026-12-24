@@ -1,0 +1,173 @@
+// Controls shared by the page and its dialogs. Values follow the Figma file "Design 4".
+.mm {
+  color: #0f172a;
+  font-size: 14px;
+  line-height: 1.5;
+
+  [hidden] {
+    display: none !important;
+  }
+
+  .mat-icon {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+    line-height: 16px;
+  }
+
+  .mat-icon.large {
+    display: block;
+    width: 32px;
+    height: 32px;
+    margin: 0 auto 8px;
+    font-size: 32px;
+    line-height: 32px;
+  }
+
+  h2,
+  h3,
+  h4,
+  p {
+    margin: 0;
+  }
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  small {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .muted {
+    color: #64748b;
+    font-weight: 400;
+  }
+
+  .danger {
+    color: #b91c1c;
+    white-space: pre-line;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .between {
+    justify-content: space-between;
+  }
+
+  .end {
+    margin-left: auto;
+  }
+
+  .btn {
+    display: inline-flex;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: #0f172a;
+    color: #fff;
+    font: inherit;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover {
+      background: #334155;
+    }
+
+    &.outline {
+      border-color: #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+    }
+
+    &.ghost {
+      background: transparent;
+      color: #334155;
+    }
+
+    &.outline:hover,
+    &.ghost:hover {
+      background: #f1f5f9;
+    }
+
+    &.small {
+      height: 34px;
+      padding: 0 12px;
+      font-size: 13px;
+    }
+
+    &.icon {
+      width: 40px;
+      padding: 0;
+    }
+
+    &.small.icon,
+    &.ghost.icon {
+      width: 32px;
+      height: 32px;
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  .input:focus {
+    outline: 2px solid #64748b;
+    outline-offset: 1px;
+  }
+
+  .label {
+    display: block;
+    margin-bottom: 6px;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+    color: #0f172a;
+    font: inherit;
+  }
+
+  textarea.input {
+    height: auto;
+    padding: 10px 12px;
+    resize: vertical;
+  }
+
+  .center {
+    margin: 48px auto;
+  }
+}

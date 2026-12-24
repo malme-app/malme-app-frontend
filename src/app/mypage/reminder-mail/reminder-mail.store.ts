@@ -1,0 +1,175 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { ComponentType } from '@angular/cdk/portal';
+import { computed, DestroyRef, inject, Injectable, Injector, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatDialog } from '@angular/material/dialog';
+import { ActivatedRoute, Router } from '@angular/router';
+import { NotificationService } from 'src/app/service/notification.service';
+import {
+  ContactStatus,
+  LicenseName,
+  MailHistory,
+  ReminderCompany,
+  ReminderMailService,
+  RunStatus
+} from 'src/app/service/reminder-mail.service';
+import { LABELS, Language } from './reminder-mail.i18n';
+import { Tone, todayJst } from './reminder-mail.util';
+
+export const TABS = ['attention', 'companies', 'history', 'license'] as const;
+export type Tab = (typeof TABS)[number];
+
+export interface Badge {
+  tone: Tone;
+  label: string;
+}
+
+const LANGUAGE_KEY = 'reminder-mail-language';
+const CONTACT_TONES: Record<ContactStatus, Tone> = {
+  renewing: 'green',
+  not_renewing: 'grey',
+  mail_stop_requested: 'blue',
+  unconfirmed: 'yellow'
+};
+const RUN_TONES: Record<RunStatus, Tone> = {
+  success: 'green',
+  partial: 'yellow',
+  failed: 'red',
+  running: 'grey'
+};
+
+/** State shared by the tabs, the company screen and the dialogs of this page. */
+@Injectable()
+export class ReminderMailStore {
+  readonly language = signal<Language>(localStorage.getItem(LANGUAGE_KEY) === 'vi' ? 'vi' : 'ja');
+  readonly t = computed(() => LABELS[this.language()]);
+  readonly today = signal(todayJst());
+  readonly companies = signal<ReminderCompany[]>([]);
+  readonly state = signal<'loading' | 'ready' | 'failed'>('loading');
+  /** Goes up after every change, so each screen loads its data again. */
+  readonly version = signal(0);
+  // Kept in the address so that reload and the browser's back button work.
+  readonly tab = signal<Tab>('attention');
+  readonly companyId = signal<number | null>(null);
+
+  private readonly service = inject(ReminderMailService);
+  private readonly notification = inject(NotificationService);
+  private readonly dialog = inject(MatDialog);
+  private readonly injector = inject(Injector);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
+
+  constructor() {
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((query) => {
+      this.tab.set(TABS.find((tab) => tab === query.get('tab')) ?? 'attention');
+      this.companyId.set(Number(query.get('company')) || null);
+    });
+    this.loadCompanies();
+  }
+
+  setLanguage(language: Language) {
+    this.language.set(language);
+    localStorage.setItem(LANGUAGE_KEY, language);
+  }
+
+  openTab(tab: Tab) {
+    this.router.navigate([], { queryParams: { tab } });
+  }
+
+  openCompany(companyId: number) {
+    this.router.navigate([], { queryParams: { tab: this.tab(), company: companyId } });
+    window.scrollTo(0, 0);
+  }
+
+  refresh() {
+    this.loadCompanies();
+    this.version.update((version) => version + 1);
+  }
+
+  openDialog<T>(component: ComponentType<T>, data: unknown, width = '480px') {
+    // The page's injector gives the dialog this same store.
+    return this.dialog.open(component, {
+      data,
+      width,
+      maxWidth: '95vw',
+      panelClass: 'mm',
+      injector: this.injector
+    });
+  }
+
+  notify(message: string) {
+    this.notification.showNotification(message);
+  }
+
+  async copy(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      this.notify(this.t().copied);
+    } catch {
+      this.notify(this.t().copyFailed);
+    }
+  }
+
+  showError(error: HttpErrorResponse, fallback = this.t().loadError) {
+    this.notify(this.errorText(error, fallback));
+  }
+
+  errorText(error: HttpErrorResponse, fallback: string): string {
+    if (error.status === 403) return this.t().forbidden;
+    // 404 and 409 carry a Japanese message written for this screen.
+    const detail = [404, 409].includes(error.status) ? error.error?.message : null;
+    if (typeof detail !== 'string') return fallback;
+    return this.language() === 'ja' ? detail : `${fallback} (${detail})`;
+  }
+
+  companyLabel(company: {
+    companyId: number;
+    companyName: string;
+    departmentName: string | null;
+  }): string {
+    const name = [company.companyName, company.departmentName].filter(Boolean).join(' ');
+    return name || `ID ${company.companyId}`;
+  }
+
+  enabledCount(company: { recipients: { enabled: number }[] }): number {
+    return company.recipients.filter((recipient) => recipient.enabled === 1).length;
+  }
+
+  licenseLabel(licenses: LicenseName[]): string {
+    return licenses.map((name) => (name === 'Webdan' ? 'WebDan' : name)).join('・');
+  }
+
+  contactBadge(status: ContactStatus): Badge {
+    return { tone: CONTACT_TONES[status], label: this.t().contacts[status] };
+  }
+
+  runBadge(status: RunStatus): Badge {
+    return { tone: RUN_TONES[status], label: this.t().runStatuses[status] };
+  }
+
+  mailBadge(mail: MailHistory): Badge {
+    if (mail.status === 'sent' && mail.rejectedRecipients.length > 0) {
+      return { tone: 'yellow', label: this.t().partial };
+    }
+    const tone = mail.status === 'sent' ? 'green' : mail.status === 'failed' ? 'red' : 'grey';
+    return { tone, label: this.t().mailStatuses[mail.status] };
+  }
+
+  private loadCompanies() {
+    this.today.set(todayJst());
+    this.service
+      .getCompanies()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (companies) => {
+          this.companies.set(companies);
+          this.state.set('ready');
+        },
+        error: (error) => {
+          if (this.state() !== 'ready') this.state.set('failed');
+          this.showError(error);
+        }
+      });
+  }
+}

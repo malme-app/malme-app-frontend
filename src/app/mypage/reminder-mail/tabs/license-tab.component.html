@@ -1,0 +1,183 @@
+<div class="tab-head">
+  <div>
+    <h2>{{ t().tabs.license }}</h2>
+    <p>{{ t().licenseHint }}</p>
+  </div>
+  <app-view-switch [(mode)]="mode" />
+</div>
+
+<app-filter-bar
+  [dateLabel]="t().licenseDate"
+  [showRange]="mode() === 'list'"
+  [marks]="marks()"
+  [fields]="fields()"
+  [count]="count()"
+  [(range)]="range"
+  [(values)]="values"
+/>
+
+<div class="totals">
+  @for (total of totals(); track total.value) {
+  <button
+    type="button"
+    class="total {{ total.tone }}"
+    [class.active]="isTotalActive(total)"
+    [attr.aria-pressed]="isTotalActive(total)"
+    (click)="toggleTotal(total)"
+  >
+    {{ total.label }} <strong>{{ total.count }}</strong>
+  </button>
+  }
+</div>
+
+@if (mode() === 'calendar') {
+<app-month-calendar [(month)]="month" [events]="events()" [legend]="legend()" />
+} @else {
+<div class="card table-card">
+  <div class="card-head">
+    <h3>
+      {{ t().upcoming }} <span class="pill grey">{{ t().items(upcoming().length) }}</span>
+    </h3>
+  </div>
+  <div class="table-box">
+    <table>
+      <thead>
+        <tr>
+          <th appSort="at" [view]="upcomingView">{{ t().plannedAt }}</th>
+          <th>{{ t().remaining }}</th>
+          <th appSort="company" [view]="upcomingView">{{ t().company }}</th>
+          <th appSort="plan" [view]="upcomingView">{{ t().plan }}</th>
+          <th appSort="change" [view]="upcomingView">{{ t().change }}</th>
+          <th appSort="users" [view]="upcomingView">{{ t().targetUsers }}</th>
+          <th appSort="next" [view]="upcomingView">{{ t().nextContract }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (event of upcomingView.rows(); track event.companyId + event.at + event.action) {
+        <tr>
+          <td class="nowrap">{{ jstDateTime(event.at) }}</td>
+          <td class="nowrap">{{ t().daysLeft(daysLeft(event)) }}</td>
+          <td class="name">
+            <button type="button" class="link" (click)="store.openCompany(event.companyId)">
+              {{ event.companyName }}
+            </button>
+          </td>
+          <td>
+            {{ event.planNames.join(', ') }}
+            <small>{{ t().licenses(event.licenseCount) }}</small>
+          </td>
+          <td>
+            @if (event.action === 'on') {
+            <span class="pill green dot">{{ t().turnOn }}</span>
+            } @else {
+            <span class="pill red">{{ t().turnOff }}</span>
+            }
+          </td>
+          <td class="nowrap">{{ t().users(event.userCount) }}</td>
+          <td>
+            @if (event.action === 'on') { — } @else if (event.nextContract) {
+            <span class="pill green dot">{{ t().hasNextContract }}</span>
+            } @else {
+            <span class="pill yellow">{{ t().noNextContract }}</span>
+            }
+          </td>
+        </tr>
+        } @empty {
+        <tr>
+          <td colspan="7" class="empty">{{ t().upcomingEmpty }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-table-pager [view]="upcomingView" />
+</div>
+
+<div class="card table-card">
+  <div class="card-head">
+    <h3>
+      {{ t().runs }} <span class="pill grey">{{ t().items(runs().length) }}</span>
+    </h3>
+    <span class="muted">{{ t().runsHint }}</span>
+  </div>
+  <div class="table-box">
+    <table>
+      <thead>
+        <tr>
+          <th></th>
+          <th appSort="at" [view]="runView">{{ t().runAt }}</th>
+          <th appSort="company" [view]="runView">{{ t().company }}</th>
+          <th appSort="change" [view]="runView">{{ t().change }}</th>
+          <th appSort="result" [view]="runView">{{ t().runResult }}</th>
+          <th appSort="by" [view]="runView">{{ t().runBy }}</th>
+          <th>{{ t().action }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (run of runView.rows(); track run.id) {
+        <tr>
+          <td>
+            <button
+              type="button"
+              class="btn ghost icon"
+              [attr.aria-label]="t().showUsers"
+              [attr.aria-expanded]="openRunId() === run.id"
+              (click)="toggleRun(run)"
+            >
+              <mat-icon>{{ openRunId() === run.id ? 'expand_more' : 'chevron_right' }}</mat-icon>
+            </button>
+          </td>
+          <td class="nowrap">{{ jstDateTime(run.createAt) }}</td>
+          <td class="name">
+            <button type="button" class="link" (click)="store.openCompany(run.companyId)">
+              {{ run.companyName }}
+            </button>
+          </td>
+          <td class="nowrap">
+            {{ t().runActions[run.action] }}
+            <small>{{ store.licenseLabel(run.roles) || t().noLicense }}</small>
+          </td>
+          <td>
+            @let badge = store.runBadge(run.status);
+            <span class="pill {{ badge.tone }}">{{ badge.label }}</span>
+          </td>
+          <td class="text">{{ run.trigger === 'auto' ? t().runAuto : run.runByEmail }}</td>
+          <td class="nowrap">
+            @if (hasProblem(run)) {
+            <button type="button" class="btn outline small" (click)="resync(run.companyId)">
+              <mat-icon aria-hidden="true">sync</mat-icon>{{ t().resyncLicense }}
+            </button>
+            } @else { — }
+          </td>
+        </tr>
+        @if (openRunId() === run.id) {
+        <tr class="expanded">
+          <td colspan="7">
+            <div class="user-grid">
+              @for (user of run.users ?? []; track user.userId) {
+              <div class="user">
+                <strong>{{ user.email ?? 'ID ' + user.userId }}</strong>
+                <span class="pill" [class.green]="user.ok" [class.red]="!user.ok">
+                  {{ user.ok ? t().runStatuses.success : t().runStatuses.failed }}
+                </span>
+                @if (user.error) {
+                <small class="danger">{{ user.error }}</small>
+                }
+              </div>
+              } @empty {
+              <span class="muted">{{ t().noUsers }}</span>
+              }
+            </div>
+          </td>
+        </tr>
+        } } @empty {
+        <tr>
+          <td colspan="7" class="empty">{{ t().runsEmpty }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-table-pager [view]="runView" />
+</div>
+}
