@@ -14,6 +14,7 @@ import {
   CompanyDetail,
   CompanyUsers,
   EmailRecipient,
+  MailHistory,
   ReminderMailService
 } from 'src/app/service/reminder-mail.service';
 import { NoteDialogComponent, NoteDialogData } from './dialogs/note-dialog.component';
@@ -34,6 +35,7 @@ interface TimelineItem {
   text: string;
   error?: string | null;
   slackUrl: string | null;
+  mail?: MailHistory;
 }
 
 const TIMELINE_SIZE = 10;
@@ -116,7 +118,8 @@ export class CompanyDetailComponent {
           badge: badge.label,
           by: mail.sentByEmail,
           text: mail.recipients.join(', '),
-          error: mail.errorMessage
+          error: mail.errorMessage,
+          mail
         };
       }),
       ...detail.runs.map((run): TimelineItem => {

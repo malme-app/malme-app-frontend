@@ -1,0 +1,20 @@
+@let row = mail();
+<div class="stack">
+  <span
+    class="pill"
+    [class.grey]="row.source === 'system'"
+    [class.blue]="row.source !== 'system'"
+    [title]="t().sourceHints[row.source]"
+  >
+    {{ t().sources[row.source] }}
+  </span>
+  @if (row.sourceLog) {
+  <button type="button" class="link" (click)="openLog()">
+    {{ t().viewLog }}<mat-icon aria-hidden="true">article</mat-icon>
+  </button>
+  } @if (isSlackUrl(row.slackUrl)) {
+  <a class="link" target="_blank" rel="noopener noreferrer" [href]="row.slackUrl">
+    {{ t().openSlack }}<mat-icon aria-hidden="true">open_in_new</mat-icon>
+  </a>
+  }
+</div>

@@ -2,6 +2,7 @@ import {
   AttentionReason,
   ContactStatus,
   LicenseRun,
+  MailSource,
   MailStatus,
   RunStatus
 } from 'src/app/service/reminder-mail.service';
@@ -70,7 +71,6 @@ const ja = {
   list: '一覧',
   calendar: 'カレンダー',
   allPeriod: '全期間',
-  thisMonth: '今月',
   previousMonth: '前の月',
   nextMonth: '次の月',
   clearFilters: '条件をクリア',
@@ -140,6 +140,19 @@ const ja = {
   method: '送信方法・送信者',
   methodAuto: '自動',
   methodManual: '手動',
+  source: 'データの取得元',
+  sources: {
+    system: 'システム記録',
+    log_slack: 'ログ + Slack',
+    slack: 'Slack'
+  } as Record<MailSource, string>,
+  sourceHints: {
+    system: '送信時にこのシステムが記録したデータです。',
+    log_slack: 'サーバーのログとSlackの通知から取り込んだ過去のデータです。',
+    slack: 'Slackの通知から取り込んだ過去のデータです。サーバーのログは残っていません。'
+  } as Record<MailSource, string>,
+  viewLog: 'ログを見る',
+  logTitle: '送信ログ',
   total: '合計',
   partial: '一部失敗',
   undelivered: '未達',
@@ -371,7 +384,6 @@ const vi: Labels = {
   list: 'Danh sách',
   calendar: 'Lịch',
   allPeriod: 'Tất cả thời gian',
-  thisMonth: 'Tháng này',
   previousMonth: 'Tháng trước',
   nextMonth: 'Tháng sau',
   clearFilters: 'Xóa bộ lọc',
@@ -441,6 +453,19 @@ const vi: Labels = {
   method: 'Cách gửi và người gửi',
   methodAuto: 'Tự động',
   methodManual: 'Thủ công',
+  source: 'Nguồn dữ liệu',
+  sources: {
+    system: 'Hệ thống ghi',
+    log_slack: 'Log + Slack',
+    slack: 'Slack'
+  },
+  sourceHints: {
+    system: 'Hệ thống tự ghi lại khi gửi mail.',
+    log_slack: 'Dữ liệu cũ, lấy từ log máy chủ và tin báo trên Slack.',
+    slack: 'Dữ liệu cũ, lấy từ tin báo trên Slack. Log máy chủ không còn.'
+  },
+  viewLog: 'Xem log',
+  logTitle: 'Log gửi mail',
   total: 'Tổng số',
   partial: 'Lỗi một phần',
   undelivered: 'Không tới',

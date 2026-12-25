@@ -47,7 +47,7 @@
           <th appSort="email" [view]="view">{{ t().recipients }}</th>
           <th appSort="method" [view]="view">{{ t().method }}</th>
           <th appSort="result" [view]="view">{{ t().result }}</th>
-          <th>Slack</th>
+          <th appSort="source" [view]="view">{{ t().source }}</th>
         </tr>
       </thead>
       <tbody>
@@ -84,18 +84,7 @@
             }
           </td>
           <td>
-            @if (isSlackUrl(mail.slackUrl)) {
-            <a
-              class="btn outline icon"
-              target="_blank"
-              rel="noopener noreferrer"
-              [href]="mail.slackUrl"
-              [attr.aria-label]="t().openSlack"
-              [title]="t().openSlack"
-            >
-              <mat-icon>open_in_new</mat-icon>
-            </a>
-            } @else { — }
+            <app-mail-source [mail]="mail" />
           </td>
         </tr>
         } @empty {

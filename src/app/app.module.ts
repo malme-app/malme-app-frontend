@@ -55,6 +55,8 @@ import { NoteDialogComponent } from './mypage/reminder-mail/dialogs/note-dialog.
 import { ResendDialogComponent } from './mypage/reminder-mail/dialogs/resend-dialog.component';
 import { ResyncDialogComponent } from './mypage/reminder-mail/dialogs/resync-dialog.component';
 import { SummaryDialogComponent } from './mypage/reminder-mail/dialogs/summary-dialog.component';
+import { LogDialogComponent } from './mypage/reminder-mail/dialogs/log-dialog.component';
+import { MailSourceComponent } from './mypage/reminder-mail/parts/mail-source.component';
 import { ToggleDialogComponent } from './mypage/reminder-mail/dialogs/toggle-dialog.component';
 import { SortHeaderComponent, TablePagerComponent } from './mypage/reminder-mail/parts/table-parts.component';
 
@@ -142,6 +144,8 @@ export function initializeMsal(msalService: MsalService): () => Promise<void> {
     ResendDialogComponent,
     ResyncDialogComponent,
     SummaryDialogComponent,
+    LogDialogComponent,
+    MailSourceComponent,
     ToggleDialogComponent,
     SortHeaderComponent,
     TablePagerComponent
