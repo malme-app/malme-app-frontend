@@ -126,7 +126,9 @@ export class ReminderMailStore {
       width,
       maxWidth: '95vw',
       panelClass: 'mm',
-      injector: this.injector
+      injector: this.injector,
+      closePredicate: (_result, _config, dialog) =>
+        (dialog as { canClose?: () => boolean } | null)?.canClose?.() ?? true
     });
   }
 
@@ -149,8 +151,8 @@ export class ReminderMailStore {
 
   errorText(error: HttpErrorResponse, fallback: string): string {
     if (error.status === 403) return this.t().forbidden;
-    // 404 and 409 carry a Japanese message written for this screen.
-    const detail = [404, 409].includes(error.status) ? error.error?.message : null;
+    // These carry a Japanese message written for this screen, unless a field has a wrong format.
+    const detail = [400, 404, 409, 502].includes(error.status) ? error.error?.message : null;
     if (typeof detail !== 'string') return fallback;
     return this.language() === 'ja' ? detail : `${fallback} (${detail})`;
   }

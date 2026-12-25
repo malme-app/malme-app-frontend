@@ -69,6 +69,7 @@ export interface ReminderCompany {
   expired: boolean;
   price: number | null;
   payAt: string | null;
+  paymentUnconfirmed: boolean;
   licenses: LicenseName[];
   nextReminderDate: string | null;
   recipients: EmailRecipient[];
@@ -81,6 +82,7 @@ export interface ReminderCompany {
 
 export interface Contract {
   saleIds: number[];
+  planId: number | null;
   planName: string | null;
   isFree: boolean;
   licenseCount: number;
@@ -88,6 +90,9 @@ export interface Contract {
   end: string | null;
   totalPrice: number | null;
   payAt: string | null;
+  /** The licenses run before the payment was confirmed; payAt is then only a placeholder. */
+  paymentUnconfirmed: boolean;
+  signedAt: string | null;
   createAt: string;
 }
 
@@ -202,6 +207,130 @@ export interface ResendResult {
   errorMessage?: string;
 }
 
+export interface Plan {
+  id: number;
+  name: string;
+  price: number;
+  isFree: boolean;
+}
+
+/** Dates are Japanese calendar days, both ends included. */
+export interface ContractInput {
+  plans: { planId: number; licenses: number }[];
+  startDate: string;
+  endDate: string;
+  orderDate?: string;
+  paymentDate?: string;
+  allowBeforePayment?: boolean;
+}
+
+export type LicenseEffect =
+  | 'starts_automatically'
+  | 'needs_resync'
+  | 'waits_for_payment'
+  | 'already_ended'
+  | 'unchanged';
+
+export interface ContractPreview {
+  lines: {
+    planId: number;
+    planName: string;
+    licenses: number;
+    unitPrice: number;
+    subtotal: number;
+  }[];
+  total: number;
+  start: string;
+  end: string;
+  signedAt: string;
+  payAt: string | null;
+  paymentUnconfirmed: boolean;
+  duplicatePlans: string[];
+  warnings: {
+    code: 'overlap' | 'gap';
+    planName: string;
+    startDate: string | null;
+    endDate: string;
+  }[];
+  licenseEffect: LicenseEffect;
+}
+
+export interface RenewalPreview extends ContractPreview {
+  newContactStatus: ContactStatus | null;
+}
+
+/** What the staff adds to a registration for later readers. */
+export interface RegistrationNote {
+  slackUrl?: string;
+  memo?: string;
+}
+
+export interface CompanyName {
+  companyName: string;
+  departmentName: string;
+}
+
+export interface CompanyPreview {
+  duplicate: (CompanyName & { companyId: number }) | null;
+  similar: (CompanyName & { companyId: number })[];
+  contract: ContractPreview | null;
+}
+
+export interface NewUser {
+  email: string;
+  isAdmin: boolean;
+}
+
+export interface NewCompany extends CompanyName, RegistrationNote {
+  contract: ContractInput & { expectedTotal: number };
+  users: NewUser[];
+  recipientEmails: string[];
+}
+
+export type UserLookup =
+  | { found: false }
+  | {
+      found: true;
+      name: string | null;
+      email: string;
+      accountEnabled: boolean;
+      membership: 'none' | 'this_company' | 'other_company';
+      currentCompanyName: string | null;
+    };
+
+interface ContractRecord {
+  plans: { planId: number; planName: string; licenses: number; unitPrice: number }[];
+  total: number;
+  startDate: string;
+  endDate: string;
+  paymentDate: string | null;
+  allowBeforePayment: boolean;
+}
+
+/** One change registered from this page, as kept in the history. */
+export type CompanyChange = {
+  id: number;
+  slackUrl: string | null;
+  memo: string;
+  /** The contact note saved together with a renewal. */
+  contactNoteId: number | null;
+  staffEmail: string;
+  createAt: string;
+} & (
+  | { type: 'renewal_added'; data: ContractRecord }
+  | { type: 'company_created'; data: ContractRecord & { users: NewUser[] } }
+  | {
+      type: 'payment_date_set';
+      data: {
+        planName: string;
+        previousPayAt: string | null;
+        wasUnconfirmed: boolean;
+        paymentDate: string;
+      };
+    }
+  | { type: 'user_added'; data: NewUser & { name: string | null } }
+);
+
 /** Japanese calendar days (YYYY-MM-DD), both included; an empty string means open. */
 export interface DateRange {
   from: string;
@@ -219,6 +348,7 @@ export class ReminderMailService {
   private readonly http = inject(HttpClient);
   private readonly mailUrl = `${environment.apiBaseUrl}/reminder-mails`;
   private readonly licenseUrl = `${environment.apiBaseUrl}/license-management`;
+  private readonly registrationUrl = `${environment.apiBaseUrl}/customer-registration`;
 
   getCompanies(): Observable<ReminderCompany[]> {
     return this.http.get<ReminderCompany[]>(`${this.mailUrl}/companies`);
@@ -282,5 +412,68 @@ export class ReminderMailService {
       userIds,
       roles
     });
+  }
+
+  getPlans(): Observable<Plan[]> {
+    return this.http.get<Plan[]>(`${this.registrationUrl}/plans`);
+  }
+
+  getCompanyChanges(companyId: number): Observable<CompanyChange[]> {
+    return this.http.get<CompanyChange[]>(`${this.registrationUrl}/companies/${companyId}/changes`);
+  }
+
+  previewRenewal(companyId: number, contract: ContractInput): Observable<RenewalPreview> {
+    return this.http.post<RenewalPreview>(
+      `${this.registrationUrl}/companies/${companyId}/renewals/preview`,
+      contract
+    );
+  }
+
+  addRenewal(
+    companyId: number,
+    renewal: ContractInput & RegistrationNote & { expectedTotal: number }
+  ): Observable<{ licenseEffect: LicenseEffect }> {
+    return this.http.post<{ licenseEffect: LicenseEffect }>(
+      `${this.registrationUrl}/companies/${companyId}/renewals`,
+      renewal
+    );
+  }
+
+  setPaymentDate(
+    companyId: number,
+    payment: { saleIds: number[]; paymentDate: string; previousPayAt: string | null; memo: string }
+  ): Observable<{ licenseEffect: LicenseEffect }> {
+    return this.http.patch<{ licenseEffect: LicenseEffect }>(
+      `${this.registrationUrl}/companies/${companyId}/payment-date`,
+      payment
+    );
+  }
+
+  /** Looks an Azure account up; the address is sent in the body to keep it out of access logs. */
+  lookupUser(email: string, companyId?: number): Observable<UserLookup> {
+    return this.http.post<UserLookup>(`${this.registrationUrl}/users/lookup`, { email, companyId });
+  }
+
+  addUser(
+    companyId: number,
+    user: NewUser
+  ): Observable<{ roles: LicenseName[]; needsResync: boolean }> {
+    return this.http.post<{ roles: LicenseName[]; needsResync: boolean }>(
+      `${this.registrationUrl}/companies/${companyId}/users`,
+      user
+    );
+  }
+
+  previewCompany(company: CompanyName & { contract?: ContractInput }): Observable<CompanyPreview> {
+    return this.http.post<CompanyPreview>(`${this.registrationUrl}/companies/preview`, company);
+  }
+
+  createCompany(
+    company: NewCompany
+  ): Observable<{ companyId: number; licenseEffect: LicenseEffect }> {
+    return this.http.post<{ companyId: number; licenseEffect: LicenseEffect }>(
+      `${this.registrationUrl}/companies`,
+      company
+    );
   }
 }

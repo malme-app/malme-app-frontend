@@ -30,10 +30,14 @@ export class ResyncDialogComponent extends BaseDialog implements OnInit {
       .filter((product) => product.seats > 0 && product.users > product.seats);
   });
   private readonly companyId = inject<number>(MAT_DIALOG_DATA);
-  readonly companyName = this.store.companyName(this.companyId);
   readonly selectedUsers = computed(() =>
     (this.access()?.users ?? []).filter((user) => this.selected().has(user.id))
   );
+
+  /** Read each time: a company created just now is not in the list yet. */
+  get companyName(): string {
+    return this.store.companyName(this.companyId);
+  }
 
   ngOnInit() {
     this.load(this.service.getCompanyUsers(this.companyId), (access) => {

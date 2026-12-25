@@ -58,6 +58,14 @@ import { SummaryDialogComponent } from './mypage/reminder-mail/dialogs/summary-d
 import { LogDialogComponent } from './mypage/reminder-mail/dialogs/log-dialog.component';
 import { MailSourceComponent } from './mypage/reminder-mail/parts/mail-source.component';
 import { ToggleDialogComponent } from './mypage/reminder-mail/dialogs/toggle-dialog.component';
+import { FormActionsComponent } from './mypage/reminder-mail/dialogs/form-actions.component';
+import { ContractFormComponent } from './mypage/reminder-mail/dialogs/contract-form.component';
+import { ContractFactsComponent } from './mypage/reminder-mail/dialogs/contract-facts.component';
+import { RegistrationNoteComponent } from './mypage/reminder-mail/dialogs/registration-note.component';
+import { RenewalDialogComponent } from './mypage/reminder-mail/dialogs/renewal-dialog.component';
+import { PaymentDialogComponent } from './mypage/reminder-mail/dialogs/payment-dialog.component';
+import { UserDialogComponent } from './mypage/reminder-mail/dialogs/user-dialog.component';
+import { CompanyDialogComponent } from './mypage/reminder-mail/dialogs/company-dialog.component';
 import { SortHeaderComponent, TablePagerComponent } from './mypage/reminder-mail/parts/table-parts.component';
 
 export function loggerCallback(logLevel: LogLevelMasl, message: string) {
@@ -147,6 +155,14 @@ export function initializeMsal(msalService: MsalService): () => Promise<void> {
     LogDialogComponent,
     MailSourceComponent,
     ToggleDialogComponent,
+    FormActionsComponent,
+    ContractFormComponent,
+    ContractFactsComponent,
+    RegistrationNoteComponent,
+    RenewalDialogComponent,
+    PaymentDialogComponent,
+    UserDialogComponent,
+    CompanyDialogComponent,
     SortHeaderComponent,
     TablePagerComponent
   ],

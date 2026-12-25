@@ -153,4 +153,101 @@
       }
     }
   }
+
+  app-contract-form,
+  app-contract-facts,
+  app-registration-note {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  app-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .leave {
+    margin-right: auto;
+  }
+
+  .form-error {
+    flex-basis: 100%;
+  }
+
+  .plan-lines {
+    display: grid;
+    gap: 12px;
+
+    > .btn {
+      justify-self: start;
+    }
+  }
+
+  .plan-line,
+  .add-line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 110px 40px;
+    align-items: end;
+    gap: 8px;
+
+    .btn.icon {
+      height: 40px;
+    }
+  }
+
+  .add-line {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+  }
+
+  .price-table {
+    th,
+    td {
+      height: 40px;
+      padding: 6px 12px;
+      white-space: nowrap;
+    }
+
+    th:not(:first-child),
+    td:not(:first-child) {
+      text-align: right;
+    }
+
+    tfoot th {
+      border-top: 1px solid #e2e8f0;
+      background: none;
+    }
+  }
+
+  .steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 0;
+    padding: 0 0 12px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #64748b;
+    font-size: 13px;
+    list-style: none;
+
+    .active {
+      color: #0f172a;
+      font-weight: 600;
+    }
+  }
+
+  .notice ul {
+    margin: 6px 0 0;
+    padding-left: 20px;
+  }
 }

@@ -46,7 +46,12 @@
 <div class="detail-grid">
   <div class="column">
     <section class="card">
-      <h3>{{ t().contractInfo }}</h3>
+      <div class="card-head">
+        <h3>{{ t().contractInfo }}</h3>
+        <button type="button" class="btn small" (click)="renew(detail.contracts)">
+          <mat-icon aria-hidden="true">autorenew</mat-icon>{{ t().registration.renew }}
+        </button>
+      </div>
       @if (company(); as company) {
       <dl class="facts">
         <dt>{{ t().plan }}</dt>
@@ -60,9 +65,19 @@
         <dt>{{ t().price }}</dt>
         <dd>{{ company.price === null ? '—' : (company.price | number) }}</dd>
         <dt>{{ t().payDate }}</dt>
-        <dd>{{ company.payAt ? jstDate(company.payAt) : '—' }}</dd>
+        <dd>
+          @if (company.paymentUnconfirmed) {
+          <span class="pill yellow">{{ t().registration.paymentUnconfirmed }}</span>
+          } @else {
+          {{ company.payAt ? jstDate(company.payAt) : '—' }}
+          }
+        </dd>
       </dl>
-      }
+      } @if (detail.contracts[0]; as contract) { @if (!contract.isFree) {
+      <button type="button" class="btn outline small" (click)="setPayment(contract)">
+        {{ paymentLabel(contract) }}
+      </button>
+      } }
       <h4>{{ t().contractHistory }}</h4>
       @for (contract of otherContracts(); track contract.saleIds[0]) {
       <div class="box">
@@ -76,6 +91,21 @@
           {{ t().licenses(contract.licenseCount) }}
           @if (contract.totalPrice) { · ¥{{ contract.totalPrice | number }} }
         </small>
+        @if (!contract.isFree) {
+        <div class="row between">
+          @if (contract.paymentUnconfirmed) {
+          <span class="pill yellow">{{ t().registration.paymentUnconfirmed }}</span>
+          } @else {
+          <small>
+            {{ t().payDate }}:
+            {{ contract.payAt ? jstDate(contract.payAt) : t().registration.waiting }}
+          </small>
+          }
+          <button type="button" class="btn outline small" (click)="setPayment(contract)">
+            {{ paymentLabel(contract) }}
+          </button>
+        </div>
+        }
       </div>
       } @empty {
       <p class="muted">{{ t().noOtherContract }}</p>
@@ -166,14 +196,19 @@
     <section class="card">
       <div class="card-head">
         <h3>{{ t().usersTitle }}</h3>
-        <button
-          type="button"
-          class="btn outline small"
-          [disabled]="!emails().length"
-          (click)="store.copy(emails().join(', '))"
-        >
-          <mat-icon aria-hidden="true">content_copy</mat-icon>{{ t().copyEmails }}
-        </button>
+        <div class="row">
+          <button
+            type="button"
+            class="btn outline small"
+            [disabled]="!emails().length"
+            (click)="store.copy(emails().join(', '))"
+          >
+            <mat-icon aria-hidden="true">content_copy</mat-icon>{{ t().copyEmails }}
+          </button>
+          <button type="button" class="btn small" (click)="addUser(detail.licenses)">
+            <mat-icon aria-hidden="true">person_add</mat-icon>{{ t().registration.addUser }}
+          </button>
+        </div>
       </div>
       <p class="muted">{{ t().azureHint }}</p>
       @if (access(); as access) { @for (user of access.users; track user.id) {

@@ -1,6 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { ReminderMailStore } from '../reminder-mail.store';
-import { TableView } from '../reminder-mail.util';
+import { pageNumbers, TableView } from '../reminder-mail.util';
 
 /** Table header cell that sorts its column. */
 @Component({
@@ -34,23 +34,44 @@ export class SortHeaderComponent<T> {
   selector: 'app-table-pager',
   template: `
     <div class="pager">
-      <span>{{ view().page() }} / {{ view().pageCount() }}</span>
-      <button
-        type="button"
-        class="btn outline small"
-        [disabled]="view().page() === 1"
-        (click)="view().move(-1)"
-      >
-        {{ t().previousPage }}
-      </button>
-      <button
-        type="button"
-        class="btn outline small"
-        [disabled]="view().page() === view().pageCount()"
-        (click)="view().move(1)"
-      >
-        {{ t().nextPage }}
-      </button>
+      <span>{{ range() }}</span>
+      @if (view().pageCount() > 1) {
+      <nav [attr.aria-label]="t().pagination">
+        <button
+          type="button"
+          class="btn ghost icon"
+          [disabled]="view().page() === 1"
+          [attr.aria-label]="t().previousPage"
+          [title]="t().previousPage"
+          (click)="view().move(-1)"
+        >
+          <mat-icon aria-hidden="true">chevron_left</mat-icon>
+        </button>
+        @for (page of pages(); track $index) { @if (page) {
+        <button
+          type="button"
+          class="btn ghost icon"
+          [class.current]="page === view().page()"
+          [attr.aria-current]="page === view().page() ? 'page' : null"
+          (click)="view().move(page - view().page())"
+        >
+          {{ page }}
+        </button>
+        } @else {
+        <span class="gap" aria-hidden="true">…</span>
+        } }
+        <button
+          type="button"
+          class="btn ghost icon"
+          [disabled]="view().page() === view().pageCount()"
+          [attr.aria-label]="t().nextPage"
+          [title]="t().nextPage"
+          (click)="view().move(1)"
+        >
+          <mat-icon aria-hidden="true">chevron_right</mat-icon>
+        </button>
+      </nav>
+      }
     </div>
   `,
   standalone: false
@@ -58,4 +79,13 @@ export class SortHeaderComponent<T> {
 export class TablePagerComponent<T> {
   readonly view = input.required<TableView<T>>();
   readonly t = inject(ReminderMailStore).t;
+  readonly pages = computed(() => pageNumbers(this.view().page(), this.view().pageCount()));
+  /** For example "21–40 / 45 件". */
+  readonly range = computed(() => {
+    const view = this.view();
+    const total = this.t().items(view.sorted().length);
+    if (!view.rows().length) return total;
+    const start = (view.page() - 1) * view.pageSize + 1;
+    return `${start}–${start + view.rows().length - 1} / ${total}`;
+  });
 }
