@@ -18,6 +18,7 @@ export interface NoteDialogData {
 export class NoteDialogComponent extends BaseDialog {
   readonly statuses = CONTACT_STATUSES;
   readonly data = inject<NoteDialogData>(MAT_DIALOG_DATA);
+  readonly companyName = this.store.companyName(this.data.companyId);
   status = this.data.status;
   note = '';
   slackUrl = '';
@@ -26,9 +27,29 @@ export class NoteDialogComponent extends BaseDialog {
     return !this.slackUrl.trim() || isSlackUrl(this.slackUrl.trim());
   }
 
+  get isStatusChanged(): boolean {
+    return this.status !== this.data.status;
+  }
+
   /** A record needs a new status, a memo or a link, so the timeline gets no empty rows. */
   get isEmpty(): boolean {
-    return this.status === this.data.status && !this.note.trim() && !this.slackUrl.trim();
+    return !this.isStatusChanged && !this.note.trim() && !this.slackUrl.trim();
+  }
+
+  warnings(): string[] {
+    const t = this.t();
+    const isStop = this.status === 'mail_stop_requested' || this.status === 'not_renewing';
+    return [
+      this.status === 'not_renewing' ? t.warnNotRenewing : t.warnStatus,
+      ...(isStop ? [t.noteStopHint] : []),
+      t.warnNoteKept
+    ];
+  }
+
+  /** A memo alone changes nothing else; a new status also changes the alerts of the company. */
+  next() {
+    if (this.isStatusChanged) this.review();
+    else this.submit();
   }
 
   submit() {

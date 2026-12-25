@@ -32,25 +32,6 @@
         </div>
         }
       </div>
-      <div class="pills" role="group" [attr.aria-label]="t().language">
-        <mat-icon aria-hidden="true">translate</mat-icon>
-        <button
-          type="button"
-          [class.active]="store.language() === 'ja'"
-          [attr.aria-pressed]="store.language() === 'ja'"
-          (click)="store.setLanguage('ja')"
-        >
-          日本語
-        </button>
-        <button
-          type="button"
-          [class.active]="store.language() === 'vi'"
-          [attr.aria-pressed]="store.language() === 'vi'"
-          (click)="store.setLanguage('vi')"
-        >
-          Tiếng Việt
-        </button>
-      </div>
     </div>
   </header>
 
@@ -73,9 +54,10 @@
         class="btn outline icon"
         [attr.aria-label]="t().reload"
         [title]="t().reload"
-        (click)="store.refresh()"
+        [attr.aria-busy]="store.reloading()"
+        (click)="store.reload()"
       >
-        <mat-icon>refresh</mat-icon>
+        <mat-icon [class.spinning]="store.reloading()">refresh</mat-icon>
       </button>
     </div>
 

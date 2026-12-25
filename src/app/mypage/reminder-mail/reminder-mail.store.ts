@@ -4,6 +4,7 @@ import { computed, DestroyRef, inject, Injectable, Injector, signal } from '@ang
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
+import { defer, finalize, MonoTypeOperatorFunction, tap, timer } from 'rxjs';
 import { NotificationService } from 'src/app/service/notification.service';
 import {
   ContactStatus,
@@ -16,7 +17,8 @@ import {
 import { LABELS, Language } from './reminder-mail.i18n';
 import { Tone, todayJst } from './reminder-mail.util';
 
-export const TABS = ['attention', 'companies', 'history', 'license'] as const;
+/** In the order shown; the first one opens by default. */
+export const TABS = ['license', 'companies', 'history', 'attention'] as const;
 export type Tab = (typeof TABS)[number];
 
 export interface Badge {
@@ -24,7 +26,13 @@ export interface Badge {
   label: string;
 }
 
+/**
+ * Japanese is the only language offered on the page. Vietnamese is for support staff, from the console:
+ * localStorage.setItem('reminder-mail-language', 'vi'), then reload. Remove the key to go back.
+ */
 const LANGUAGE_KEY = 'reminder-mail-language';
+/** Long enough to see the reload icon turn when the answers come back at once. */
+const MIN_RELOAD_MS = 600;
 const CONTACT_TONES: Record<ContactStatus, Tone> = {
   renewing: 'green',
   not_renewing: 'grey',
@@ -48,10 +56,14 @@ export class ReminderMailStore {
   readonly state = signal<'loading' | 'ready' | 'failed' | 'forbidden'>('loading');
   /** Goes up after every change, so each screen loads its data again. */
   readonly version = signal(0);
+  /** True from a click on the reload button until every request it started has ended. */
+  readonly reloading = signal(false);
   // Kept in the address so that reload and the browser's back button work.
-  readonly tab = signal<Tab>('attention');
+  readonly tab = signal<Tab>(TABS[0]);
   readonly companyId = signal<number | null>(null);
 
+  private pendingRequests = 0;
+  private reloadFailed = false;
   private readonly service = inject(ReminderMailService);
   private readonly notification = inject(NotificationService);
   private readonly dialog = inject(MatDialog);
@@ -62,15 +74,10 @@ export class ReminderMailStore {
 
   constructor() {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((query) => {
-      this.tab.set(TABS.find((tab) => tab === query.get('tab')) ?? 'attention');
+      this.tab.set(TABS.find((tab) => tab === query.get('tab')) ?? TABS[0]);
       this.companyId.set(Number(query.get('company')) || null);
     });
     this.loadCompanies();
-  }
-
-  setLanguage(language: Language) {
-    this.language.set(language);
-    localStorage.setItem(LANGUAGE_KEY, language);
   }
 
   openTab(tab: Tab) {
@@ -87,6 +94,31 @@ export class ReminderMailStore {
     this.version.update((version) => version + 1);
   }
 
+  /** The reload button: loads everything again and says when it is done. */
+  reload() {
+    if (this.reloading()) return;
+    this.reloading.set(true);
+    this.reloadFailed = false;
+    timer(MIN_RELOAD_MS).pipe(this.track(), takeUntilDestroyed(this.destroyRef)).subscribe();
+    this.refresh();
+  }
+
+  /** Counts a request, so that the reload button knows when all of them have ended. */
+  track<T>(): MonoTypeOperatorFunction<T> {
+    return (source) =>
+      defer(() => {
+        this.pendingRequests++;
+        return source.pipe(
+          tap({ error: () => (this.reloadFailed = true) }),
+          finalize(() => {
+            this.pendingRequests--;
+            // Later, because a screen may cancel a request only to send it again.
+            queueMicrotask(() => this.finishReload());
+          })
+        );
+      });
+  }
+
   openDialog<T>(component: ComponentType<T>, data: unknown, width = '480px') {
     // The page's injector gives the dialog this same store.
     return this.dialog.open(component, {
@@ -94,7 +126,9 @@ export class ReminderMailStore {
       width,
       maxWidth: '95vw',
       panelClass: 'mm',
-      injector: this.injector
+      injector: this.injector,
+      closePredicate: (_result, _config, dialog) =>
+        (dialog as { canClose?: () => boolean } | null)?.canClose?.() ?? true
     });
   }
 
@@ -117,8 +151,8 @@ export class ReminderMailStore {
 
   errorText(error: HttpErrorResponse, fallback: string): string {
     if (error.status === 403) return this.t().forbidden;
-    // 404 and 409 carry a Japanese message written for this screen.
-    const detail = [404, 409].includes(error.status) ? error.error?.message : null;
+    // These carry a Japanese message written for this screen, unless a field has a wrong format.
+    const detail = [400, 404, 409, 502].includes(error.status) ? error.error?.message : null;
     if (typeof detail !== 'string') return fallback;
     return this.language() === 'ja' ? detail : `${fallback} (${detail})`;
   }
@@ -130,6 +164,15 @@ export class ReminderMailStore {
   }): string {
     const name = [company.companyName, company.departmentName].filter(Boolean).join(' ');
     return name || `ID ${company.companyId}`;
+  }
+
+  findCompany(companyId: number): ReminderCompany | undefined {
+    return this.companies().find((company) => company.companyId === companyId);
+  }
+
+  companyName(companyId: number): string {
+    const company = this.findCompany(companyId);
+    return company ? this.companyLabel(company) : `ID ${companyId}`;
   }
 
   enabledCount(company: { recipients: { enabled: number }[] }): number {
@@ -156,11 +199,18 @@ export class ReminderMailStore {
     return { tone, label: this.t().mailStatuses[mail.status] };
   }
 
+  private finishReload() {
+    if (!this.reloading() || this.pendingRequests > 0 || this.destroyRef.destroyed) return;
+    this.reloading.set(false);
+    // A failed request has already shown its own message.
+    if (!this.reloadFailed) this.notify(this.t().reloaded);
+  }
+
   private loadCompanies() {
     this.today.set(todayJst());
     this.service
       .getCompanies()
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(this.track(), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (companies) => {
           this.companies.set(companies);

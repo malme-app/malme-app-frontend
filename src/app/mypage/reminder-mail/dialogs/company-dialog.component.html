@@ -1,0 +1,194 @@
+@let labels = t().registration;
+<app-dialog-title>{{ labels.addCompany }}</app-dialog-title>
+<mat-dialog-content>
+  @if (isConfirming()) { @if (checked(); as checked) {
+  <app-confirm-step
+    [serious]="checked.preview.paymentUnconfirmed"
+    [lines]="warnings()"
+    [disabled]="isBusy()"
+    [(checked)]="isChecked"
+  >
+    <p class="box">
+      <strong>{{ fullName() }}</strong>
+    </p>
+    <app-contract-facts [preview]="checked.preview" />
+    <dl class="facts">
+      <dt>{{ t().usersTitle }}</dt>
+      <dd>
+        @for (user of users(); track user.email) {
+        <div>{{ user.email }}（{{ user.isAdmin ? t().admin : t().member }}）</div>
+        } @empty { {{ t().none }} }
+      </dd>
+      <dt>{{ t().recipients }}</dt>
+      <dd>
+        @for (email of recipients(); track email) {
+        <div>{{ email }}</div>
+        } @empty { {{ t().none }} }
+      </dd>
+      @if (memo().trim()) {
+      <dt>{{ t().memo }}</dt>
+      <dd>{{ memo() }}</dd>
+      }
+    </dl>
+  </app-confirm-step>
+  } } @else {
+  <ol class="steps">
+    @for (label of labels.steps; track $index) {
+    <li [class.active]="$index === step()" [attr.aria-current]="$index === step() ? 'step' : null">
+      {{ $index + 1 }}. {{ label }}
+    </li>
+    }
+  </ol>
+  @switch (step()) { @case (0) {
+  <label>
+    <span class="label">{{ t().company }}</span>
+    <input
+      class="input"
+      maxlength="200"
+      required
+      [(ngModel)]="companyName"
+      (ngModelChange)="resetSimilar()"
+    />
+  </label>
+  <label>
+    <span class="label">{{ labels.department }}</span>
+    <input
+      class="input"
+      maxlength="200"
+      [(ngModel)]="departmentName"
+      (ngModelChange)="resetSimilar()"
+    />
+  </label>
+  @if (similar().length) {
+  <div class="notice" role="status">
+    {{ labels.similarCompanies }}
+    <ul>
+      @for (name of similar(); track $index) {
+      <li>{{ name }}</li>
+      }
+    </ul>
+  </div>
+  } } @case (1) { @if (plans(); as plans) {
+  <app-contract-form [form]="contract" [plans]="plans" />
+  } @else if (!error()) {
+  <mat-spinner diameter="32" class="center"></mat-spinner>
+  } } @case (2) {
+  <p class="muted">{{ labels.userHint }}{{ labels.usersOptional }}</p>
+  <div class="add-line">
+    <label>
+      <span class="label">{{ t().email }}</span>
+      <input
+        type="email"
+        class="input"
+        maxlength="254"
+        autocomplete="off"
+        [(ngModel)]="userEmail"
+        (keydown.enter)="addUser()"
+      />
+    </label>
+    <button
+      type="button"
+      class="btn outline"
+      [disabled]="isBusy() || !isUserValid()"
+      (click)="addUser()"
+    >
+      {{ labels.add }}
+    </button>
+  </div>
+  <label class="confirm-check">
+    <input type="checkbox" [(ngModel)]="isAdmin" />{{ labels.makeAdmin }}
+  </label>
+  @if (userAddress()) {
+  <p class="muted">{{ isUserValid() ? labels.pendingEmail : labels.emailInvalid }}</p>
+  }
+  <div class="change-list">
+    @for (user of users(); track user.email) {
+    <div>
+      <span>
+        <strong>{{ user.name || user.email }}</strong>
+        <small>{{ user.email }}</small>
+        @if (!user.accountEnabled) {
+        <small class="danger">{{ labels.accountDisabled }}</small>
+        }
+      </span>
+      <span class="row end">
+        <span class="pill grey">{{ user.isAdmin ? t().admin : t().member }}</span>
+        <button
+          type="button"
+          class="btn ghost icon"
+          [attr.aria-label]="labels.remove + ' ' + user.email"
+          [title]="labels.remove"
+          (click)="removeUser(user.email)"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+      </span>
+    </div>
+    } @empty {
+    <div class="muted">{{ t().noUsers }}</div>
+    }
+  </div>
+  } @default {
+  <p class="muted">{{ labels.recipientsHint }}</p>
+  <div class="add-line">
+    <label>
+      <span class="label">{{ t().email }}</span>
+      <input
+        type="email"
+        class="input"
+        maxlength="254"
+        autocomplete="off"
+        [(ngModel)]="recipientEmail"
+        (keydown.enter)="addRecipient()"
+      />
+    </label>
+    <button
+      type="button"
+      class="btn outline"
+      [disabled]="!isRecipientValid()"
+      (click)="addRecipient()"
+    >
+      {{ labels.add }}
+    </button>
+  </div>
+  @if (recipientAddress()) {
+  <p class="muted">{{ isRecipientValid() ? labels.pendingEmail : labels.emailInvalid }}</p>
+  } @if (missingRecipients().length) {
+  <button type="button" class="btn outline small" (click)="addUserEmails()">
+    <mat-icon aria-hidden="true">add</mat-icon>{{ labels.addUserEmails }}
+  </button>
+  }
+  <div class="change-list">
+    @for (email of recipients(); track email) {
+    <div>
+      <span>{{ email }}</span>
+      <button
+        type="button"
+        class="btn ghost icon end"
+        [attr.aria-label]="labels.remove + ' ' + email"
+        [title]="labels.remove"
+        (click)="removeRecipient(email)"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+    } @empty {
+    <div class="muted">{{ t().noRecipients }}</div>
+    }
+  </div>
+  <app-registration-note [(slackUrl)]="slackUrl" [(memo)]="memo" />
+  } } }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <app-form-actions [dialog]="this" [submitLabel]="labels.addCompany">
+    @if (step() > 0) {
+    <button type="button" class="btn outline" [disabled]="isBusy()" (click)="previous()">
+      {{ t().goBack }}
+    </button>
+    }
+    <button type="button" class="btn" [disabled]="isBusy() || !canContinue()" (click)="next()">
+      @if (step() === 3) { {{ t().review }} } @else if (step() === 0 && similar().length) {
+      {{ labels.continueAnyway }} } @else { {{ labels.next }} }
+    </button>
+  </app-form-actions>
+</mat-dialog-actions>

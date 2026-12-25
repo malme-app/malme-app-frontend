@@ -1,10 +1,14 @@
 import {
   AttentionReason,
+  CompanyChange,
   ContactStatus,
+  LicenseEffect,
   LicenseRun,
+  MailSource,
   MailStatus,
   RunStatus
 } from 'src/app/service/reminder-mail.service';
+import { PaymentChoice } from './dialogs/contract-form';
 
 // Used by this page only; the rest of mypage stays Japanese.
 export type Language = 'ja' | 'vi';
@@ -13,13 +17,12 @@ const ja = {
   support: 'Malme サポート',
   title: '顧客メール管理',
   globalSearch: '会社名・メールアドレスで検索',
-  language: '表示言語',
   back: 'ダッシュボードへ戻る',
   tabs: {
-    attention: '対応が必要',
+    license: 'ライセンス予定',
     companies: '会社一覧',
     history: '送信履歴',
-    license: 'ライセンス予定'
+    attention: 'アラート'
   },
   today: '日本時間 (JST)',
   all: 'すべて',
@@ -29,9 +32,12 @@ const ja = {
   save: '保存',
   retry: '再読み込み',
   reload: '最新の情報に更新',
+  reloaded: '最新の情報に更新しました。',
+  pagination: 'ページ送り',
   previousPage: '前へ',
   nextPage: '次へ',
   openCompany: '会社を開く',
+  cardHint: 'クリックすると、該当するデータだけを表示します。',
   openSlack: 'Slackで開く',
   copied: 'コピーしました。',
   copyFailed: 'コピーできませんでした。',
@@ -40,11 +46,12 @@ const ja = {
   items: (count: number) => `${count} 件`,
   licenses: (count: number) => `${count} ライセンス`,
 
-  attentionTitle: '本日の対応リスト',
-  attentionHint: '契約期限やメールの送信状況から、対応が必要な会社を優先順に表示します。',
-  attentionTable: '対応が必要な会社',
-  attentionEmpty: '対応が必要な会社はありません。',
-  reason: '対応理由',
+  attentionTitle: '現在のアラート',
+  attentionHint:
+    '契約期限、メールの送信状況、ライセンスに注意点がある会社を、終了日の遅い順に表示します。',
+  attentionTable: 'アラートのある会社',
+  attentionEmpty: 'アラートのある会社はありません。',
+  reason: 'アラート内容',
   company: '会社名',
   endDate: '契約終了日',
   memo: 'メモ',
@@ -70,7 +77,6 @@ const ja = {
   list: '一覧',
   calendar: 'カレンダー',
   allPeriod: '全期間',
-  thisMonth: '今月',
   previousMonth: '前の月',
   nextMonth: '次の月',
   clearFilters: '条件をクリア',
@@ -140,6 +146,35 @@ const ja = {
   method: '送信方法・送信者',
   methodAuto: '自動',
   methodManual: '手動',
+  source: 'データの取得元',
+  sources: {
+    system: 'システム記録',
+    log_slack: 'ログ + Slack',
+    slack: 'Slack'
+  } as Record<MailSource, string>,
+  sourceHints: {
+    system: '送信時にこのシステムが記録したデータです。',
+    log_slack: 'サーバーのログとSlackの通知から取り込んだ過去のデータです。',
+    slack: 'Slackの通知から取り込んだ過去のデータです。サーバーのログは残っていません。'
+  } as Record<MailSource, string>,
+  viewLog: 'AWSのログを見る',
+  logTitle: '送信ログ',
+  logSteps: {
+    sending: 'メール送信を開始',
+    mailSent: 'メールを送信しました',
+    slackSent: 'Slackに通知しました'
+  },
+  logFields: {
+    plan: 'プラン',
+    to: '宛先',
+    cc: 'CC',
+    accepted: '受付済みの宛先',
+    rejected: '届かなかった宛先',
+    reason: '理由',
+    messageId: 'メールID'
+  },
+  rawLog: '元のログを表示',
+  openAwsLog: 'AWSで元のログを開く',
   total: '合計',
   partial: '一部失敗',
   undelivered: '未達',
@@ -202,7 +237,7 @@ const ja = {
   licenseCount: 'ライセンス数',
   startDate: '契約開始日',
   price: '価格（税込・円）',
-  payDate: '支払日',
+  payDate: '入金日',
   contractHistory: 'その他の契約',
   noOtherContract: 'その他の契約はありません。',
   free: '無料',
@@ -241,7 +276,8 @@ const ja = {
 
   noteHint: 'お客様の回答や依頼を記録します。',
   noteEmpty: '連絡状況を変更するか、メモまたは Slack リンクを入力してください。',
-  noteStopHint: '記録だけではメールは止まりません。停止するには、会社画面で宛先をオフにしてください。',
+  noteStopHint:
+    '記録だけではメールは止まりません。停止するには、会社画面で宛先をオフにしてください。',
   slackLink: 'Slackメッセージのリンク（任意）',
   slackInvalid: 'https://〇〇.slack.com/ で始まるリンクを入力してください。',
   toggleOnTitle: '宛先をオンにする',
@@ -258,7 +294,7 @@ const ja = {
   previewBody: 'メール本文のプレビュー',
   attachments: '添付ファイル',
   sendMail: 'メールを送信',
-  summaryHint: 'Slackに貼り付ける概要の言語を選択してください。',
+  summaryHint: 'Slackなどに貼り付けられる概要です。',
   copy: 'コピー',
   period: '契約期間',
   remainingDays: '残り日数',
@@ -273,6 +309,26 @@ const ja = {
   selectUsers: 'ユーザーを選択してください。',
   resyncRun: (count: number) => `${count} 名を再同期`,
 
+  goBack: '戻る',
+  review: '内容を確認',
+  confirmTitle: '実行前にご確認ください',
+  confirmCheck: '上記の内容を確認しました。',
+  warnSendNow: (count: number) =>
+    `「メールを送信」を押すと、お客様の宛先 ${count} 件へすぐに送信されます。`,
+  warnNoRecall: '送信したメールは取り消せません。',
+  warnSentToday: 'この会社には本日すでにメールを送信しています。二重送信にご注意ください。',
+  warnResyncNow: (count: number) =>
+    `実行すると、${count} 名のライセンスが Azure 上ですぐに書き換わります。`,
+  warnLosing: (count: number) =>
+    `${count} 名は現在のライセンスの一部またはすべてを失い、該当製品を利用できなくなります。`,
+  warnUnknown: '現在のライセンスを取得できなかったユーザーが含まれています（「?」と表示）。',
+  warnNoUndo: 'この操作を元に戻すボタンはありません。',
+  warnRecipientOn: 'このアドレスには、今後の更新リマインドメールが送信されます。',
+  warnRecipientOff: 'このアドレスには、今後の更新リマインドメールが送信されなくなります。',
+  warnStatus: '連絡状況の変更により、この会社のアラートが表示されなくなる場合があります。',
+  warnNotRenewing: 'この会社は、ライセンス切替エラー以外のアラートが表示されなくなります。',
+  warnNoteKept: '保存した記録は、この画面では編集・削除できません。',
+
   noteSaved: '記録を追加しました。',
   recipientEnabled: '宛先をオンにしました。',
   recipientDisabled: '宛先をオフにしました。',
@@ -284,7 +340,104 @@ const ja = {
   resyncFailed: '再同期に失敗しました。実行結果をご確認ください。',
   loadError: 'データを取得できませんでした。',
   saveError: '保存できませんでした。',
-  forbidden: 'この画面を利用する権限がありません。'
+  forbidden: 'この画面を利用する権限がありません。',
+
+  registration: {
+    renew: '契約を更新',
+    addCompany: '会社を追加',
+    addUser: 'ユーザーを追加',
+    setPayment: '入金日を登録',
+    changePayment: '入金日を変更',
+    paymentUnconfirmed: '入金未確認',
+    waiting: '入金待ち',
+    planHint: '価格はプランの設定に基づき自動で計算され、この画面では変更できません。',
+    addPlan: 'プランを追加',
+    removePlan: 'プランを削除',
+    selectPlan: '選択してください',
+    samePlan: '同じプランは 1 行にまとめてください。',
+    licenseRange: 'ライセンス数は 1～100 で入力してください。',
+    orderDate: '申込日',
+    orderDateOptional: '申込日（任意）',
+    orderDateHint: '空欄の場合は契約開始日になります。',
+    endBeforeStart: '契約終了日は契約開始日以降にしてください。',
+    payment: '入金状況',
+    payments: {
+      waiting: '入金待ち（入金日の登録後に利用できます）',
+      paid: '入金済み',
+      early: '入金確認前に利用を開始'
+    } as Record<PaymentChoice, string>,
+    paymentDate: '入金日',
+    futurePayment: '入金日に未来の日付は指定できません。',
+    samePayment: '現在と同じ入金日です。',
+    memoOptional: 'メモ（任意）',
+    unitPrice: '単価',
+    subtotal: '小計',
+    totalPrice: '合計（税込）',
+    duplicatePlans: (names: string) => `同じプランと期間の契約がすでに登録されています: ${names}`,
+    effects: {
+      starts_automatically: '契約開始日に、ライセンスが自動でオンになります。',
+      needs_resync:
+        '契約開始日を過ぎているため、ライセンスは自動ではオンになりません。保存後に開く画面で再同期してください。',
+      waits_for_payment: '入金日を登録するまで、ライセンスはオンになりません。',
+      already_ended: '契約期間がすでに終了しているため、ライセンスはオンになりません。',
+      unchanged: 'ライセンスの状態は変わりません。'
+    } as Record<LicenseEffect, string>,
+    warnEarly: '入金が確認できていなくても、お客様は製品を利用できるようになります。',
+    warnOverlap: (plan: string, start: string, end: string) =>
+      `既存の契約と期間が重なっています: ${plan}（${start} – ${end}）`,
+    warnGap: (plan: string, end: string) =>
+      `前の契約との間に、利用できない期間があります: ${plan}（${end} 終了）`,
+    warnContact: (status: string) => `連絡状況が「${status}」に変わります。`,
+    warnNoDelete: '登録した内容は、この画面では削除できません。',
+    renewed: '更新契約を登録しました。',
+    paymentSaved: '入金日を登録しました。',
+
+    userHint: 'Azure にアカウントがあるユーザーのみ追加できます。',
+    emailInvalid: 'メールアドレスの形式が正しくありません。',
+    makeAdmin: '会社の管理者にする',
+    notInAzure: (email: string) => `Azure にアカウントがありません: ${email}`,
+    alreadyMember: (email: string) => `すでにこの会社に登録されています: ${email}`,
+    otherCompany: (email: string, company: string) =>
+      `別の会社に登録されています: ${email}（${company}）`,
+    accountDisabled: 'この Azure アカウントは無効のため、ログインできません。',
+    role: '権限',
+    warnUserAdded: (company: string) =>
+      `このユーザーは「${company}」のユーザーとしてマイページを利用できるようになります。`,
+    warnUserLicense: (licenses: string) =>
+      `現在のライセンス（${licenses}）は自動では付与されません。追加後に開く画面で再同期してください。`,
+    warnUserNoLicense: '有効な契約がないため、ライセンスは付与されません。',
+    userSaved: 'ユーザーを追加しました。',
+
+    steps: ['会社', '契約', 'ユーザー', '宛先・メモ'],
+    next: '次へ',
+    department: '部署名（任意）',
+    duplicateCompany: (name: string) => `同じ会社名と部署の会社がすでに登録されています: ${name}`,
+    similarCompanies: '似た名前の会社があります。同じ会社でないかご確認ください。',
+    continueAnyway: '別の会社として続ける',
+    usersOptional: 'ユーザーは後から追加することもできます。',
+    recipientsHint: '更新リマインドメールを受け取るお客様のアドレスです。',
+    add: '追加',
+    remove: '削除',
+    alreadyListed: 'すでに追加されています。',
+    listFull: (count: number) => `追加できるのは ${count} 件までです。`,
+    pendingEmail: '入力中のメールアドレスを追加するか、消去してください。',
+    addUserEmails: 'ユーザーのメールアドレスを追加',
+    warnSimilar: (names: string) => `似た名前の会社がすでに登録されています: ${names}`,
+    warnNoUsers: 'ユーザーが登録されていないため、まだ誰も利用できません。',
+    warnNoRecipients: '宛先がないため、更新リマインドメールは送信されません。',
+    companySaved: '会社を追加しました。',
+
+    leave: '入力した内容は保存されず、失われます。',
+    keepEditing: '入力に戻る',
+    discard: '破棄して閉じる',
+
+    history: {
+      renewal_added: '契約を更新',
+      company_created: '会社を追加',
+      payment_date_set: '入金日を登録',
+      user_added: 'ユーザーを追加'
+    } as Record<CompanyChange['type'], string>
+  }
 };
 
 export type Labels = typeof ja;
@@ -293,13 +446,12 @@ const vi: Labels = {
   support: 'Hỗ trợ Malme',
   title: 'Quản lý mail khách hàng',
   globalSearch: 'Tìm theo tên công ty hoặc email',
-  language: 'Ngôn ngữ hiển thị',
   back: 'Về dashboard',
   tabs: {
-    attention: 'Cần xử lý',
+    license: 'Lịch license',
     companies: 'Công ty',
     history: 'Lịch sử gửi',
-    license: 'Lịch license'
+    attention: 'Cảnh báo'
   },
   today: 'Giờ Nhật Bản (JST)',
   all: 'Tất cả',
@@ -309,9 +461,12 @@ const vi: Labels = {
   save: 'Lưu',
   retry: 'Tải lại',
   reload: 'Cập nhật dữ liệu mới nhất',
+  reloaded: 'Đã cập nhật dữ liệu mới nhất.',
+  pagination: 'Phân trang',
   previousPage: 'Trang trước',
   nextPage: 'Trang sau',
   openCompany: 'Mở công ty',
+  cardHint: 'Bấm để chỉ xem các dòng thuộc mục này.',
   openSlack: 'Mở trong Slack',
   copied: 'Đã copy.',
   copyFailed: 'Không copy được.',
@@ -320,12 +475,12 @@ const vi: Labels = {
   items: (count) => `${count} mục`,
   licenses: (count) => `${count} license`,
 
-  attentionTitle: 'Việc cần xử lý hôm nay',
+  attentionTitle: 'Cảnh báo hiện tại',
   attentionHint:
-    'Các công ty cần xử lý được sắp xếp theo mức độ khẩn cấp dựa trên hạn hợp đồng và tình trạng gửi mail.',
-  attentionTable: 'Công ty cần xử lý',
-  attentionEmpty: 'Không có công ty nào cần xử lý.',
-  reason: 'Lý do xử lý',
+    'Các công ty có điểm cần lưu ý về hạn hợp đồng, gửi mail hoặc license, ngày hết hạn xa nhất ở trên.',
+  attentionTable: 'Công ty có cảnh báo',
+  attentionEmpty: 'Không có công ty nào có cảnh báo.',
+  reason: 'Nội dung cảnh báo',
   company: 'Tên công ty',
   endDate: 'Ngày hết hạn',
   memo: 'Ghi chú',
@@ -351,7 +506,6 @@ const vi: Labels = {
   list: 'Danh sách',
   calendar: 'Lịch',
   allPeriod: 'Tất cả thời gian',
-  thisMonth: 'Tháng này',
   previousMonth: 'Tháng trước',
   nextMonth: 'Tháng sau',
   clearFilters: 'Xóa bộ lọc',
@@ -421,6 +575,35 @@ const vi: Labels = {
   method: 'Cách gửi và người gửi',
   methodAuto: 'Tự động',
   methodManual: 'Thủ công',
+  source: 'Nguồn dữ liệu',
+  sources: {
+    system: 'Hệ thống ghi',
+    log_slack: 'Log + Slack',
+    slack: 'Slack'
+  },
+  sourceHints: {
+    system: 'Hệ thống tự ghi lại khi gửi mail.',
+    log_slack: 'Dữ liệu cũ, lấy từ log máy chủ và tin báo trên Slack.',
+    slack: 'Dữ liệu cũ, lấy từ tin báo trên Slack. Log máy chủ không còn.'
+  },
+  viewLog: 'Xem log AWS',
+  logTitle: 'Log gửi mail',
+  logSteps: {
+    sending: 'Bắt đầu gửi mail',
+    mailSent: 'Đã gửi mail',
+    slackSent: 'Đã báo lên Slack'
+  },
+  logFields: {
+    plan: 'Gói',
+    to: 'Người nhận',
+    cc: 'CC',
+    accepted: 'Máy chủ mail đã nhận',
+    rejected: 'Địa chỉ không gửi được',
+    reason: 'Lý do',
+    messageId: 'Mã mail'
+  },
+  rawLog: 'Xem log gốc',
+  openAwsLog: 'Mở log gốc trên AWS',
   total: 'Tổng số',
   partial: 'Lỗi một phần',
   undelivered: 'Không tới',
@@ -522,7 +705,8 @@ const vi: Labels = {
 
   noteHint: 'Ghi lại câu trả lời hoặc yêu cầu của khách hàng.',
   noteEmpty: 'Hãy đổi tình trạng, hoặc nhập ghi chú hay liên kết Slack.',
-  noteStopHint: 'Ghi chú này không tự ngừng mail. Muốn ngừng, hãy tắt người nhận ở màn hình công ty.',
+  noteStopHint:
+    'Ghi chú này không tự ngừng mail. Muốn ngừng, hãy tắt người nhận ở màn hình công ty.',
   slackLink: 'Liên kết tin nhắn Slack (không bắt buộc)',
   slackInvalid: 'Nhập liên kết bắt đầu bằng https://….slack.com/',
   toggleOnTitle: 'Bật người nhận',
@@ -539,7 +723,7 @@ const vi: Labels = {
   previewBody: 'Xem trước nội dung mail',
   attachments: 'Tệp đính kèm',
   sendMail: 'Gửi mail',
-  summaryHint: 'Chọn ngôn ngữ của phần tóm tắt để dán vào Slack.',
+  summaryHint: 'Phần tóm tắt để dán vào Slack.',
   copy: 'Copy',
   period: 'Thời hạn hợp đồng',
   remainingDays: 'Số ngày còn lại',
@@ -556,6 +740,25 @@ const vi: Labels = {
   selectUsers: 'Hãy chọn người dùng.',
   resyncRun: (count) => `Đồng bộ ${count} người`,
 
+  goBack: 'Quay lại',
+  review: 'Kiểm tra lại',
+  confirmTitle: 'Hãy kiểm tra kỹ trước khi thực hiện',
+  confirmCheck: 'Tôi đã kiểm tra các nội dung trên.',
+  warnSendNow: (count) =>
+    `Khi bấm "Gửi mail", mail được gửi ngay tới ${count} địa chỉ của khách hàng.`,
+  warnNoRecall: 'Mail đã gửi thì không thu hồi được.',
+  warnSentToday: 'Hôm nay đã gửi mail cho công ty này rồi. Hãy tránh gửi trùng.',
+  warnResyncNow: (count) => `Khi thực hiện, license của ${count} người bị ghi đè ngay trên Azure.`,
+  warnLosing: (count) =>
+    `${count} người sẽ mất một phần hoặc toàn bộ license hiện có và không dùng được sản phẩm đó nữa.`,
+  warnUnknown: 'Có người dùng không lấy được license hiện tại (hiện dấu "?").',
+  warnNoUndo: 'Không có nút hoàn tác cho thao tác này.',
+  warnRecipientOn: 'Địa chỉ này sẽ nhận các mail nhắc gia hạn từ nay về sau.',
+  warnRecipientOff: 'Địa chỉ này sẽ không nhận mail nhắc gia hạn nữa.',
+  warnStatus: 'Đổi tình trạng liên lạc có thể làm cảnh báo của công ty này không còn hiện.',
+  warnNotRenewing: 'Công ty này sẽ không còn hiện cảnh báo nào, trừ lỗi bật tắt license.',
+  warnNoteKept: 'Ghi chú đã lưu thì không sửa hoặc xóa được trên màn hình này.',
+
   noteSaved: 'Đã thêm ghi chú.',
   recipientEnabled: 'Đã bật người nhận.',
   recipientDisabled: 'Đã tắt người nhận.',
@@ -567,7 +770,101 @@ const vi: Labels = {
   resyncFailed: 'Đồng bộ thất bại. Hãy xem kết quả chạy.',
   loadError: 'Không tải được dữ liệu.',
   saveError: 'Không lưu được.',
-  forbidden: 'Bạn không có quyền dùng màn hình này.'
+  forbidden: 'Bạn không có quyền dùng màn hình này.',
+
+  registration: {
+    renew: 'Gia hạn hợp đồng',
+    addCompany: 'Thêm công ty',
+    addUser: 'Thêm người dùng',
+    setPayment: 'Nhập ngày thanh toán',
+    changePayment: 'Đổi ngày thanh toán',
+    paymentUnconfirmed: 'Chưa xác nhận thanh toán',
+    waiting: 'Chờ thanh toán',
+    planHint: 'Giá được tính tự động theo gói, không sửa được ở màn hình này.',
+    addPlan: 'Thêm gói',
+    removePlan: 'Bỏ gói',
+    selectPlan: 'Hãy chọn',
+    samePlan: 'Hãy gộp các gói giống nhau vào một dòng.',
+    licenseRange: 'Số license phải từ 1 đến 100.',
+    orderDate: 'Ngày đặt hàng',
+    orderDateOptional: 'Ngày đặt hàng (không bắt buộc)',
+    orderDateHint: 'Để trống thì lấy ngày bắt đầu hợp đồng.',
+    endBeforeStart: 'Ngày hết hạn không được trước ngày bắt đầu.',
+    payment: 'Tình trạng thanh toán',
+    payments: {
+      waiting: 'Chờ thanh toán (dùng được sau khi nhập ngày thanh toán)',
+      paid: 'Đã thanh toán',
+      early: 'Cho dùng trước khi xác nhận thanh toán'
+    },
+    paymentDate: 'Ngày thanh toán',
+    futurePayment: 'Ngày thanh toán không được ở tương lai.',
+    samePayment: 'Trùng với ngày thanh toán hiện tại.',
+    memoOptional: 'Ghi chú (không bắt buộc)',
+    unitPrice: 'Đơn giá',
+    subtotal: 'Thành tiền',
+    totalPrice: 'Tổng (gồm thuế)',
+    duplicatePlans: (names) => `Đã có hợp đồng cùng gói và cùng thời hạn: ${names}`,
+    effects: {
+      starts_automatically: 'License tự bật vào ngày bắt đầu hợp đồng.',
+      needs_resync:
+        'Đã qua ngày bắt đầu nên license không tự bật. Hãy đồng bộ lại ở màn hình mở ra sau khi lưu.',
+      waits_for_payment: 'License chưa bật cho đến khi nhập ngày thanh toán.',
+      already_ended: 'Hợp đồng đã hết hạn nên license không bật.',
+      unchanged: 'Trạng thái license không thay đổi.'
+    },
+    warnEarly: 'Khách hàng dùng được sản phẩm dù chưa xác nhận thanh toán.',
+    warnOverlap: (plan, start, end) => `Trùng thời gian với hợp đồng: ${plan} (${start} – ${end})`,
+    warnGap: (plan, end) => `Có khoảng trống sau hợp đồng trước: ${plan} (hết hạn ${end})`,
+    warnContact: (status) => `Tình trạng liên lạc sẽ đổi thành "${status}".`,
+    warnNoDelete: 'Nội dung đã lưu không xóa được ở màn hình này.',
+    renewed: 'Đã lưu hợp đồng gia hạn.',
+    paymentSaved: 'Đã lưu ngày thanh toán.',
+
+    userHint: 'Chỉ thêm được người đã có tài khoản Azure.',
+    emailInvalid: 'Địa chỉ email không đúng định dạng.',
+    makeAdmin: 'Đặt làm quản trị viên của công ty',
+    notInAzure: (email) => `Không có tài khoản Azure: ${email}`,
+    alreadyMember: (email) => `Đã thuộc công ty này: ${email}`,
+    otherCompany: (email, company) => `Đang thuộc công ty khác: ${email} (${company})`,
+    accountDisabled: 'Tài khoản Azure này đang bị khóa nên không đăng nhập được.',
+    role: 'Quyền',
+    warnUserAdded: (company) =>
+      `Người này sẽ dùng được mypage với tư cách người dùng của ${company}.`,
+    warnUserLicense: (licenses) =>
+      `License hiện tại (${licenses}) không tự cấp. Hãy đồng bộ lại ở màn hình mở ra sau khi thêm.`,
+    warnUserNoLicense: 'Không có hợp đồng còn hạn nên không được cấp license.',
+    userSaved: 'Đã thêm người dùng.',
+
+    steps: ['Công ty', 'Hợp đồng', 'Người dùng', 'Người nhận, ghi chú'],
+    next: 'Tiếp',
+    department: 'Phòng ban (không bắt buộc)',
+    duplicateCompany: (name) => `Đã có công ty cùng tên và phòng ban: ${name}`,
+    similarCompanies: 'Có công ty tên gần giống. Hãy kiểm tra xem có phải cùng một công ty không.',
+    continueAnyway: 'Tiếp tục, đây là công ty khác',
+    usersOptional: ' Có thể thêm người dùng sau.',
+    recipientsHint: 'Địa chỉ khách hàng sẽ nhận mail nhắc gia hạn.',
+    add: 'Thêm',
+    remove: 'Bỏ',
+    alreadyListed: 'Đã có trong danh sách.',
+    listFull: (count) => `Chỉ thêm được tối đa ${count} mục.`,
+    pendingEmail: 'Hãy thêm hoặc xóa địa chỉ email đang nhập.',
+    addUserEmails: 'Thêm email của người dùng',
+    warnSimilar: (names) => `Đã có công ty tên gần giống: ${names}`,
+    warnNoUsers: 'Chưa có người dùng nên chưa ai dùng được.',
+    warnNoRecipients: 'Chưa có người nhận nên mail nhắc gia hạn sẽ không được gửi.',
+    companySaved: 'Đã thêm công ty.',
+
+    leave: 'Nội dung đã nhập chưa được lưu và sẽ bị mất.',
+    keepEditing: 'Quay lại nhập',
+    discard: 'Bỏ và đóng',
+
+    history: {
+      renewal_added: 'Gia hạn hợp đồng',
+      company_created: 'Thêm công ty',
+      payment_date_set: 'Nhập ngày thanh toán',
+      user_added: 'Thêm người dùng'
+    }
+  }
 };
 
 export const LABELS: Record<Language, Labels> = { ja, vi };

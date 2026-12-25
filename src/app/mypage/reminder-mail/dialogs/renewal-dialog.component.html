@@ -1,0 +1,43 @@
+@let labels = t().registration;
+<app-dialog-title>{{ labels.renew }}</app-dialog-title>
+<mat-dialog-content>
+  @if (isConfirming()) { @if (checked(); as checked) {
+  <app-confirm-step
+    [serious]="checked.preview.paymentUnconfirmed"
+    [lines]="warnings()"
+    [disabled]="isBusy()"
+    [(checked)]="isChecked"
+  >
+    <p class="box">
+      <strong>{{ companyName }}</strong>
+    </p>
+    <app-contract-facts [preview]="checked.preview" />
+    @if (memo().trim()) {
+    <dl class="facts">
+      <dt>{{ t().memo }}</dt>
+      <dd>{{ memo() }}</dd>
+    </dl>
+    }
+  </app-confirm-step>
+  } } @else if (plans(); as plans) {
+  <p class="box">
+    <strong>{{ companyName }}</strong>
+  </p>
+  <app-contract-form [form]="contract" [plans]="plans" />
+  <app-registration-note [(slackUrl)]="slackUrl" [(memo)]="memo" />
+  } @else if (!error()) {
+  <mat-spinner diameter="32" class="center"></mat-spinner>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <app-form-actions [dialog]="this" [submitLabel]="labels.renew">
+    <button
+      type="button"
+      class="btn"
+      [disabled]="isBusy() || !plans() || !contract.value() || !isSlackValid()"
+      (click)="next()"
+    >
+      {{ t().review }}
+    </button>
+  </app-form-actions>
+</mat-dialog-actions>

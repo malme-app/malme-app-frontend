@@ -49,6 +49,14 @@ export const addDays = (day: string, days: number) => toDay(Date.parse(day) + da
 export const daysBetween = (from: string, to: string) =>
   Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
 
+/** Last day of a contract of one year. */
+export function oneYearLater(start: string): string {
+  const [year, month, day] = start.split('-').map(Number);
+  return toDay(Date.UTC(year + 1, month - 1, day - 1));
+}
+
+export const isEmail = (text: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text);
+
 /** Moves a month (YYYY-MM) by whole months. */
 export function addMonths(month: string, months: number): string {
   const [year, index] = month.split('-').map(Number);
@@ -100,6 +108,16 @@ export function downloadCsv(fileName: string, rows: (string | number | null)[][]
 }
 
 type SortValue = string | number | null | undefined;
+
+/** Page buttons to show; null is a gap. Always seven places on long lists, so the buttons do not move. */
+export function pageNumbers(page: number, pageCount: number): (number | null)[] {
+  const span = (from: number, to: number) =>
+    Array.from({ length: to - from + 1 }, (_, index) => from + index);
+  if (pageCount <= 7) return span(1, pageCount);
+  if (page <= 4) return [...span(1, 5), null, pageCount];
+  if (page >= pageCount - 3) return [1, null, ...span(pageCount - 4, pageCount)];
+  return [1, null, ...span(page - 1, page + 1), null, pageCount];
+}
 
 /** Sorting and paging of one table. */
 export class TableView<T> {

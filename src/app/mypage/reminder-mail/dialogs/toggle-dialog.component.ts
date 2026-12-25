@@ -1,10 +1,11 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { EmailRecipient } from 'src/app/service/reminder-mail.service';
 import { isSlackUrl } from '../reminder-mail.util';
 import { BaseDialog } from './base-dialog';
 
 export interface ToggleDialogData {
+  companyId: number;
   recipient: EmailRecipient;
   /** True when nobody else would receive the reminder. */
   isLastOn: boolean;
@@ -19,6 +20,12 @@ export interface ToggleDialogData {
 export class ToggleDialogComponent extends BaseDialog {
   readonly data = inject<ToggleDialogData>(MAT_DIALOG_DATA);
   readonly enabled = this.data.recipient.enabled !== 1;
+  readonly companyName = this.store.companyName(this.data.companyId);
+  readonly warnings = computed(() => {
+    const t = this.t();
+    if (this.enabled) return [t.warnRecipientOn];
+    return this.data.isLastOn ? [t.warnRecipientOff, t.lastOneOff] : [t.warnRecipientOff];
+  });
   reason = '';
   slackUrl = '';
 

@@ -1,0 +1,27 @@
+@let row = mail();
+<div class="row">
+  @if (row.source === 'system') {
+  <span class="pill grey" [title]="t().sourceHints.system">{{ t().sources.system }}</span>
+  } @if (row.sourceLog) {
+  <button
+    type="button"
+    class="btn outline icon logo-btn"
+    [attr.aria-label]="t().viewLog"
+    [title]="t().viewLog"
+    (click)="openLog()"
+  >
+    <img src="./assets/images/aws.svg" alt="" />
+  </button>
+  } @if (isSlackUrl(row.slackUrl)) {
+  <a
+    class="btn outline icon logo-btn"
+    target="_blank"
+    rel="noopener noreferrer"
+    [attr.aria-label]="t().openSlack"
+    [title]="t().openSlack"
+    [href]="row.slackUrl"
+  >
+    <img src="./assets/images/slack.svg" alt="" />
+  </a>
+  }
+</div>

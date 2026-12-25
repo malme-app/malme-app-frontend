@@ -7,6 +7,9 @@
     <button type="button" class="btn outline" [disabled]="!companies().length" (click)="exportCsv()">
       <mat-icon aria-hidden="true">file_download</mat-icon>{{ t().exportExcel }}
     </button>
+    <button type="button" class="btn" (click)="addCompany()">
+      <mat-icon aria-hidden="true">add</mat-icon>{{ t().registration.addCompany }}
+    </button>
     <app-view-switch [(mode)]="mode" />
   </div>
 </div>
@@ -22,12 +25,13 @@
 />
 
 <div class="totals">
-  @for (total of totals(); track total.value) {
+  @for (total of totals(); track total.value) { @let active = values()['mail'] === total.value;
   <button
     type="button"
     class="total {{ total.tone }}"
-    [class.active]="values()['mail'] === total.value"
-    [attr.aria-pressed]="values()['mail'] === total.value"
+    [class.active]="active"
+    [attr.aria-pressed]="active"
+    [title]="t().cardHint"
     (click)="toggleTotal(total.value)"
   >
     {{ total.label }} <strong>{{ total.count }}</strong>

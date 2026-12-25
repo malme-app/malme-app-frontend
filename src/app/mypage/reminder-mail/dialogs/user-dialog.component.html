@@ -1,0 +1,47 @@
+@let labels = t().registration;
+<app-dialog-title>{{ labels.addUser }}</app-dialog-title>
+<mat-dialog-content>
+  @if (isConfirming()) { @if (account(); as account) {
+  <app-confirm-step [lines]="warnings()" [disabled]="isBusy()" [(checked)]="isChecked">
+    <dl class="facts">
+      <dt>{{ t().company }}</dt>
+      <dd>{{ companyName }}</dd>
+      <dt>{{ t().usersTitle }}</dt>
+      <dd>{{ account.name || '—' }}</dd>
+      <dt>{{ t().email }}</dt>
+      <dd>{{ account.email }}</dd>
+      <dt>{{ labels.role }}</dt>
+      <dd>{{ isAdmin() ? t().admin : t().member }}</dd>
+    </dl>
+  </app-confirm-step>
+  } } @else {
+  <p class="muted">{{ labels.userHint }}</p>
+  <p class="box">
+    <strong>{{ companyName }}</strong>
+  </p>
+  <label>
+    <span class="label">{{ t().email }}</span>
+    <input
+      type="email"
+      class="input"
+      maxlength="254"
+      autocomplete="off"
+      [(ngModel)]="email"
+      (keydown.enter)="next()"
+    />
+  </label>
+  @if (address() && !isEmailValid()) {
+  <p class="muted">{{ labels.emailInvalid }}</p>
+  } @if (canBeAdmin) {
+  <label class="confirm-check">
+    <input type="checkbox" [(ngModel)]="isAdmin" />{{ labels.makeAdmin }}
+  </label>
+  } }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <app-form-actions [dialog]="this" [submitLabel]="labels.addUser">
+    <button type="button" class="btn" [disabled]="isBusy() || !isEmailValid()" (click)="next()">
+      {{ t().review }}
+    </button>
+  </app-form-actions>
+</mat-dialog-actions>

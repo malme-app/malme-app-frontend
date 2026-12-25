@@ -17,7 +17,6 @@ import { BaseDialog } from './base-dialog';
 export class ResyncDialogComponent extends BaseDialog implements OnInit {
   readonly access = signal<CompanyUsers | null>(null);
   readonly selected = signal<ReadonlySet<number>>(new Set());
-  readonly companyName: string;
   /** Products that would have more users than paid licenses. */
   readonly overSeats = computed(() => {
     const access = this.access();
@@ -31,11 +30,13 @@ export class ResyncDialogComponent extends BaseDialog implements OnInit {
       .filter((product) => product.seats > 0 && product.users > product.seats);
   });
   private readonly companyId = inject<number>(MAT_DIALOG_DATA);
+  readonly selectedUsers = computed(() =>
+    (this.access()?.users ?? []).filter((user) => this.selected().has(user.id))
+  );
 
-  constructor() {
-    super();
-    const company = this.store.companies().find((item) => item.companyId === this.companyId);
-    this.companyName = company ? this.store.companyLabel(company) : `ID ${this.companyId}`;
+  /** Read each time: a company created just now is not in the list yet. */
+  get companyName(): string {
+    return this.store.companyName(this.companyId);
   }
 
   ngOnInit() {
@@ -63,6 +64,22 @@ export class ResyncDialogComponent extends BaseDialog implements OnInit {
       if (!next.delete(userId)) next.add(userId);
       return next;
     });
+  }
+
+  warnings(access: CompanyUsers): string[] {
+    const t = this.t();
+    const losing = this.selectedUsers().filter((user) =>
+      user.licenses.some((license) => !access.roles.includes(license))
+    ).length;
+    return [
+      t.warnResyncNow(this.selected().size),
+      ...(losing ? [t.warnLosing(losing)] : []),
+      ...(this.selectedUsers().some((user) => user.state !== 'ok') ? [t.warnUnknown] : []),
+      ...this.overSeats().map((product) =>
+        t.resyncSeats(product.name, product.users, product.seats)
+      ),
+      t.warnNoUndo
+    ];
   }
 
   submit(access: CompanyUsers) {

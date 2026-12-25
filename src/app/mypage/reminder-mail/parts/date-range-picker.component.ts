@@ -59,10 +59,6 @@ export class DateRangePickerComponent {
     this.range.set(monthRange(month));
   }
 
-  setThisMonth() {
-    this.range.set(monthRange(this.store.today().slice(0, 7)));
-  }
-
   pick(range: DateRange) {
     this.draft.set(range);
     this.month.set(range.from.slice(0, 7));

@@ -1,7 +1,7 @@
-<div class="date-field">
+<div class="input date-field">
   <button
     type="button"
-    class="input date-button"
+    class="date-button"
     aria-haspopup="dialog"
     [attr.aria-expanded]="isOpen()"
     [attr.aria-label]="label() + ' ' + text(range())"
@@ -12,21 +12,15 @@
   </button>
   <button
     type="button"
-    class="btn outline icon"
+    class="date-step"
     [attr.aria-label]="t().previousMonth"
     (click)="moveMonth(-1)"
   >
     <mat-icon>chevron_left</mat-icon>
   </button>
-  <button
-    type="button"
-    class="btn outline icon"
-    [attr.aria-label]="t().nextMonth"
-    (click)="moveMonth(1)"
-  >
+  <button type="button" class="date-step" [attr.aria-label]="t().nextMonth" (click)="moveMonth(1)">
     <mat-icon>chevron_right</mat-icon>
   </button>
-  <button type="button" class="btn outline" (click)="setThisMonth()">{{ t().thisMonth }}</button>
 </div>
 
 @if (isOpen()) {

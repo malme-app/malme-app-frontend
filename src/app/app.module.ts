@@ -49,12 +49,23 @@ import { DateRangePickerComponent } from './mypage/reminder-mail/parts/date-rang
 import { FilterBarComponent } from './mypage/reminder-mail/parts/filter-bar.component';
 import { MonthCalendarComponent } from './mypage/reminder-mail/parts/month-calendar.component';
 import { ViewSwitchComponent } from './mypage/reminder-mail/parts/view-switch.component';
+import { ConfirmStepComponent } from './mypage/reminder-mail/dialogs/confirm-step.component';
 import { DialogTitleComponent } from './mypage/reminder-mail/dialogs/dialog-title.component';
 import { NoteDialogComponent } from './mypage/reminder-mail/dialogs/note-dialog.component';
 import { ResendDialogComponent } from './mypage/reminder-mail/dialogs/resend-dialog.component';
 import { ResyncDialogComponent } from './mypage/reminder-mail/dialogs/resync-dialog.component';
 import { SummaryDialogComponent } from './mypage/reminder-mail/dialogs/summary-dialog.component';
+import { LogDialogComponent } from './mypage/reminder-mail/dialogs/log-dialog.component';
+import { MailSourceComponent } from './mypage/reminder-mail/parts/mail-source.component';
 import { ToggleDialogComponent } from './mypage/reminder-mail/dialogs/toggle-dialog.component';
+import { FormActionsComponent } from './mypage/reminder-mail/dialogs/form-actions.component';
+import { ContractFormComponent } from './mypage/reminder-mail/dialogs/contract-form.component';
+import { ContractFactsComponent } from './mypage/reminder-mail/dialogs/contract-facts.component';
+import { RegistrationNoteComponent } from './mypage/reminder-mail/dialogs/registration-note.component';
+import { RenewalDialogComponent } from './mypage/reminder-mail/dialogs/renewal-dialog.component';
+import { PaymentDialogComponent } from './mypage/reminder-mail/dialogs/payment-dialog.component';
+import { UserDialogComponent } from './mypage/reminder-mail/dialogs/user-dialog.component';
+import { CompanyDialogComponent } from './mypage/reminder-mail/dialogs/company-dialog.component';
 import { SortHeaderComponent, TablePagerComponent } from './mypage/reminder-mail/parts/table-parts.component';
 
 export function loggerCallback(logLevel: LogLevelMasl, message: string) {
@@ -135,12 +146,23 @@ export function initializeMsal(msalService: MsalService): () => Promise<void> {
     FilterBarComponent,
     MonthCalendarComponent,
     ViewSwitchComponent,
+    ConfirmStepComponent,
     DialogTitleComponent,
     NoteDialogComponent,
     ResendDialogComponent,
     ResyncDialogComponent,
     SummaryDialogComponent,
+    LogDialogComponent,
+    MailSourceComponent,
     ToggleDialogComponent,
+    FormActionsComponent,
+    ContractFormComponent,
+    ContractFactsComponent,
+    RegistrationNoteComponent,
+    RenewalDialogComponent,
+    PaymentDialogComponent,
+    UserDialogComponent,
+    CompanyDialogComponent,
     SortHeaderComponent,
     TablePagerComponent
   ],

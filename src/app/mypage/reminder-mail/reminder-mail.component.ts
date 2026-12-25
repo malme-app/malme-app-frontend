@@ -27,7 +27,7 @@ export class ReminderMailComponent {
   readonly t = this.store.t;
   readonly tabs = TABS;
   readonly icons: Record<Tab, string> = {
-    attention: 'error_outline',
+    attention: 'notifications_none',
     companies: 'business',
     history: 'mail_outline',
     license: 'vpn_key'

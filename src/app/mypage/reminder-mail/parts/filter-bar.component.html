@@ -42,9 +42,8 @@
     >
       {{ chip.text }} <mat-icon aria-hidden="true">close</mat-icon>
     </button>
+    } @if (chips().length) {
+    <button type="button" class="link" (click)="clear()">{{ t().clearFilters }}</button>
     }
-    <button type="button" class="btn ghost end" [disabled]="!chips().length" (click)="clear()">
-      {{ t().clearFilters }}
-    </button>
   </div>
 </div>

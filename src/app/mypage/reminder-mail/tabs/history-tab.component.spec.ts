@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { of, Subject } from 'rxjs';
+import { identity, of, Subject } from 'rxjs';
 import { ReminderMailService } from 'src/app/service/reminder-mail.service';
 import { LABELS } from '../reminder-mail.i18n';
 import { ReminderMailStore } from '../reminder-mail.store';
@@ -19,7 +19,12 @@ describe('HistoryTabComponent loading', () => {
       providers: [
         {
           provide: ReminderMailStore,
-          useValue: { t: signal(LABELS.ja), today: signal('2026-12-24'), version: signal(0) }
+          useValue: {
+            t: signal(LABELS.ja),
+            today: signal('2026-12-24'),
+            version: signal(0),
+            track: () => identity
+          }
         },
         { provide: ReminderMailService, useValue: { getHistory } }
       ]

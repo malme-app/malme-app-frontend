@@ -7,12 +7,13 @@
 </div>
 
 <div class="counters">
-  @for (counter of counters(); track counter.reason) {
+  @for (counter of counters(); track counter.reason) { @let active = filter() === counter.reason;
   <button
     type="button"
     class="counter"
-    [class.active]="filter() === counter.reason"
-    [attr.aria-pressed]="filter() === counter.reason"
+    [class.active]="active"
+    [attr.aria-pressed]="active"
+    [title]="t().cardHint"
     (click)="toggleFilter(counter.reason)"
   >
     <mat-icon class="{{ counter.tone }}" aria-hidden="true">{{ counter.icon }}</mat-icon>
@@ -66,11 +67,15 @@
           <td class="text">{{ t().reasonHints[company.reasons[0]] }}</td>
           <td class="nowrap">
             @if (canResend(company)) {
-            <button type="button" class="btn small" (click)="resend(company)">
+            <button type="button" class="btn soft send" (click)="resend(company)">
               <mat-icon aria-hidden="true">mail_outline</mat-icon>{{ t().resend }}
             </button>
             } @else {
-            <button type="button" class="btn small" (click)="store.openCompany(company.companyId)">
+            <button
+              type="button"
+              class="btn soft open"
+              (click)="store.openCompany(company.companyId)"
+            >
               <mat-icon aria-hidden="true">arrow_forward</mat-icon>{{ t().openCompany }}
             </button>
             }
