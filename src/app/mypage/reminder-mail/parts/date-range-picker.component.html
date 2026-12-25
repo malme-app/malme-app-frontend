@@ -1,0 +1,108 @@
+<div class="date-field">
+  <button
+    type="button"
+    class="input date-button"
+    aria-haspopup="dialog"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-label]="label() + ' ' + text(range())"
+    (click)="open()"
+  >
+    <mat-icon aria-hidden="true">calendar_today</mat-icon>
+    {{ text(range()) }}
+  </button>
+  <button
+    type="button"
+    class="btn outline icon"
+    [attr.aria-label]="t().previousMonth"
+    (click)="moveMonth(-1)"
+  >
+    <mat-icon>chevron_left</mat-icon>
+  </button>
+  <button
+    type="button"
+    class="btn outline icon"
+    [attr.aria-label]="t().nextMonth"
+    (click)="moveMonth(1)"
+  >
+    <mat-icon>chevron_right</mat-icon>
+  </button>
+  <button type="button" class="btn outline" (click)="setThisMonth()">{{ t().thisMonth }}</button>
+</div>
+
+@if (isOpen()) {
+<div class="picker-backdrop" (click)="isOpen.set(false)"></div>
+<div class="picker" role="dialog" [attr.aria-label]="label()">
+  <div class="picker-head">
+    <div>
+      <strong>{{ label() }} (JST)</strong>
+      <div class="muted">{{ text(draft()) }}</div>
+    </div>
+    <span>
+      <button
+        type="button"
+        class="btn outline icon"
+        [attr.aria-label]="t().previousMonth"
+        (click)="move(-1)"
+      >
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+      <button
+        type="button"
+        class="btn outline icon"
+        [attr.aria-label]="t().nextMonth"
+        (click)="move(1)"
+      >
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+    </span>
+  </div>
+  <div class="picker-body">
+    <div class="picker-quick">
+      @for (quick of quickRanges(); track quick.label) {
+      <button
+        type="button"
+        [class.active]="quick.range.from === draft().from && quick.range.to === draft().to"
+        (click)="pick(quick.range)"
+      >
+        {{ quick.label }}
+      </button>
+      }
+    </div>
+    @for (item of months(); track item.id) {
+    <div class="picker-month">
+      <button type="button" class="picker-title" (click)="pickMonth(item.id)">
+        {{ t().monthName(item.id) }}
+      </button>
+      <div class="picker-grid">
+        @for (weekday of t().weekdays; track weekday) {
+        <span class="muted">{{ weekday }}</span>
+        } @for (day of item.days; track day) { @if (day.startsWith(item.id)) {
+        <button
+          type="button"
+          [class.today]="day === store.today()"
+          [class.between]="isBetween(day)"
+          [class.selected]="isSelected(day)"
+          [class.marked]="marks().has(day)"
+          [attr.aria-label]="day"
+          [attr.aria-pressed]="isSelected(day)"
+          (click)="pickDay(day)"
+        >
+          {{ +day.slice(8) }}
+        </button>
+        } @else {
+        <span></span>
+        } }
+      </div>
+    </div>
+    }
+  </div>
+  <p class="muted">{{ t().pickerHint }}</p>
+  <div class="picker-foot">
+    <button type="button" class="btn ghost" (click)="clear()">{{ t().clear }}</button>
+    <button type="button" class="btn outline" (click)="isOpen.set(false)">
+      {{ t().cancel }}
+    </button>
+    <button type="button" class="btn" (click)="apply()">{{ t().apply }}</button>
+  </div>
+</div>
+}

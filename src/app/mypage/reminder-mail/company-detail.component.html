@@ -1,0 +1,281 @@
+<div class="row between">
+  <button type="button" class="btn ghost" (click)="store.openTab(store.tab())">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>{{ t().backToList }}
+  </button>
+  <button
+    type="button"
+    class="btn outline"
+    [disabled]="!detail() || !company()"
+    (click)="copySummary()"
+  >
+    <mat-icon aria-hidden="true">content_copy</mat-icon>{{ t().copySummary }}
+  </button>
+</div>
+
+@if (detail(); as detail) {
+<div class="row title">
+  <mat-icon class="logo" aria-hidden="true">business</mat-icon>
+  <h2>{{ store.companyLabel(detail) }}</h2>
+  @if (company(); as company) {
+  @let contact = store.contactBadge(company.contactStatus);
+  <span class="pill {{ contact.tone }}">{{ contact.label }}</span>
+  @for (reason of company.reasons; track reason) {
+  <span class="pill red">{{ t().reasons[reason] }}</span>
+  } }
+</div>
+
+@if (company(); as company) {
+<div class="card summary">
+  @if (company.expirationDate && company.daysLeft !== null) {
+  <strong>{{ t().endSentence(company.expirationDate, company.daysLeft) }}</strong>
+  } @else {
+  <strong>{{ t().noContract }}</strong>
+  } @if (!enabledCount()) {
+  <span class="danger">{{ t().noSendSentence }}</span>
+  } @else if (company.nextReminderDate) {
+  <span>{{ t().sendSentence(company.nextReminderDate) }}</span>
+  } @else {
+  <span>{{ t().notPlannedSentence }}</span>
+  }
+  <span class="muted">
+    {{ t().lastSent }}:
+    {{ company.lastSentAt ? jstDateTime(company.lastSentAt) : t().neverSent }}
+  </span>
+</div>
+}
+
+<div class="detail-grid">
+  <div class="column">
+    <section class="card">
+      <h3>{{ t().contractInfo }}</h3>
+      @if (company(); as company) {
+      <dl class="facts">
+        <dt>{{ t().plan }}</dt>
+        <dd>{{ company.planName ?? t().noContract }}</dd>
+        <dt>{{ t().licenseCount }}</dt>
+        <dd>{{ company.licenseCount }}</dd>
+        <dt>{{ t().startDate }}</dt>
+        <dd>{{ company.startDate ?? '—' }}</dd>
+        <dt>{{ t().endDate }}</dt>
+        <dd>{{ company.expirationDate ?? '—' }}</dd>
+        <dt>{{ t().price }}</dt>
+        <dd>{{ company.price === null ? '—' : (company.price | number) }}</dd>
+        <dt>{{ t().payDate }}</dt>
+        <dd>{{ company.payAt ? jstDate(company.payAt) : '—' }}</dd>
+      </dl>
+      }
+      <h4>{{ t().contractHistory }}</h4>
+      @for (contract of otherContracts(); track contract.saleIds[0]) {
+      <div class="box">
+        <strong>{{ contract.planName ?? '—' }}</strong>
+        @if (contract.isFree) {
+        <span class="pill grey">{{ t().free }}</span>
+        }
+        <small>
+          {{ contract.start ? jstDate(contract.start) : '—' }} –
+          {{ contract.end ? lastValidDay(contract.end) : '—' }} ·
+          {{ t().licenses(contract.licenseCount) }}
+          @if (contract.totalPrice) { · ¥{{ contract.totalPrice | number }} }
+        </small>
+      </div>
+      } @empty {
+      <p class="muted">{{ t().noOtherContract }}</p>
+      }
+    </section>
+
+    <section class="card">
+      <h3>{{ t().productLicense }}</h3>
+      <dl class="facts">
+        <dt>{{ t().currentState }}</dt>
+        <dd>
+          @if (detail.licenses.length) {
+          <span class="pill green dot">{{ t().active }}</span>
+          {{ store.licenseLabel(detail.licenses) }}
+          } @else {
+          <span class="pill grey">{{ t().inactive }}</span>
+          }
+        </dd>
+        <dt>{{ t().nextSwitch }}</dt>
+        <dd>
+          @if (detail.nextLicenseEvent; as event) {
+          {{ jstDateTime(event.at) }}
+          <span class="pill" [class.green]="event.action === 'on'" [class.red]="event.action === 'off'">
+            {{ event.action === 'on' ? t().turnOn : t().turnOff }}
+          </span>
+          } @else {
+          {{ t().notPlanned }}
+          }
+        </dd>
+        <dt>{{ t().lastRun }}</dt>
+        <dd>
+          @if (lastRun(); as run) {
+          @let badge = store.runBadge(run.status);
+          <span class="pill {{ badge.tone }}">{{ badge.label }}</span>
+          {{ jstDateTime(run.createAt) }}
+          } @else {
+          {{ t().noRun }}
+          }
+        </dd>
+      </dl>
+      <button type="button" class="btn outline" (click)="resync()">
+        <mat-icon aria-hidden="true">sync</mat-icon>{{ t().resyncLicense }}
+      </button>
+    </section>
+
+    <section class="card">
+      <h3>
+        {{ t().recipients }}
+        <span class="pill" [class.green]="enabledCount()" [class.grey]="!enabledCount()">
+          {{ t().on }} {{ enabledCount() }} / {{ detail.recipients.length }}
+        </span>
+      </h3>
+      @for (recipient of detail.recipients; track recipient.id) {
+      <div class="line">
+        <div>
+          <strong>{{ recipient.email }}</strong>
+          @if (recipient.lastChange; as change) {
+          <small>
+            {{ jstDate(change.createAt) }} · {{ change.changedByEmail }} · {{ change.reason }}
+          </small>
+          } @else {
+          <small>{{ t().noChanges }}</small>
+          }
+        </div>
+        <button
+          type="button"
+          role="switch"
+          class="switch"
+          [attr.aria-checked]="recipient.enabled === 1"
+          [attr.aria-label]="t().receiveMail + ' ' + recipient.email"
+          (click)="toggle(recipient)"
+        ></button>
+      </div>
+      } @empty {
+      <p class="muted">{{ t().noRecipients }}</p>
+      }
+      <button
+        type="button"
+        class="btn"
+        [disabled]="!!resendBlock()"
+        (click)="resend()"
+      >
+        <mat-icon aria-hidden="true">mail_outline</mat-icon>{{ t().resend }}
+      </button>
+      @if (resendBlock(); as reason) {
+      <p class="muted">{{ reason }}</p>
+      }
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h3>{{ t().usersTitle }}</h3>
+        <button
+          type="button"
+          class="btn outline small"
+          [disabled]="!emails().length"
+          (click)="store.copy(emails().join(', '))"
+        >
+          <mat-icon aria-hidden="true">content_copy</mat-icon>{{ t().copyEmails }}
+        </button>
+      </div>
+      <p class="muted">{{ t().azureHint }}</p>
+      @if (access(); as access) { @for (user of access.users; track user.id) {
+      <div class="box user-card">
+        <div class="row between">
+          <strong>{{ user.name || 'ID ' + user.id }}</strong>
+          <span class="row">
+            <span class="muted">{{ user.isAdmin ? t().admin : t().member }}</span>
+            <span class="pill" [class.green]="user.status === 1" [class.grey]="user.status !== 1">
+              {{ user.status === 1 ? t().userActive : t().userInactive }}
+            </span>
+          </span>
+        </div>
+        @if (user.email) {
+        <div class="wrap">{{ user.email }}</div>
+        } @if (user.state === 'ok') {
+        <small>{{ t().productLicense }}: {{ store.licenseLabel(user.licenses) || t().none }}</small>
+        } @else {
+        <small class="danger">
+          {{ user.state === 'no_azure_id' ? t().noAzureId : t().azureError }}
+        </small>
+        } @if (user.azureB2CId; as loginId) {
+        <div class="row between">
+          <small class="row">
+            {{ t().loginId }}: {{ loginId.slice(0, 8) }}…
+            <button
+              type="button"
+              class="btn ghost icon"
+              [attr.aria-label]="t().copyLoginId"
+              [title]="t().copyLoginId"
+              (click)="store.copy(loginId)"
+            >
+              <mat-icon>content_copy</mat-icon>
+            </button>
+          </small>
+          <a
+            class="btn outline small"
+            target="_blank"
+            rel="noopener noreferrer"
+            [href]="azureUrl(loginId)"
+          >
+            <mat-icon aria-hidden="true">open_in_new</mat-icon>{{ t().openAzure }}
+          </a>
+        </div>
+        }
+      </div>
+      } @empty {
+      <p class="muted">{{ t().noUsers }}</p>
+      } } @else if (accessFailed()) {
+      <p class="danger">{{ t().loadError }}</p>
+      } @else {
+      <mat-spinner diameter="28" class="center"></mat-spinner>
+      }
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="card-head">
+      <h3>{{ t().timeline }}</h3>
+      <button type="button" class="btn outline small" (click)="addNote()">
+        <mat-icon aria-hidden="true">add</mat-icon>{{ t().addNote }}
+      </button>
+    </div>
+    <ol class="timeline">
+      @for (item of visibleTimeline(); track $index) {
+      <li>
+        <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+        <div>
+          <strong>{{ item.title }}</strong>
+          @if (item.badge) {
+          <span class="pill {{ item.tone }}">{{ item.badge }}</span>
+          }
+          <small>{{ jstDateTime(item.createAt) }}{{ item.by ? ' · ' + item.by : '' }}</small>
+          <p>{{ item.text }}</p>
+          @if (item.error) {
+          <p class="danger">{{ item.error }}</p>
+          } @if (isSlackUrl(item.slackUrl)) {
+          <a target="_blank" rel="noopener noreferrer" [href]="item.slackUrl">
+            {{ t().openSlack }}
+          </a>
+          }
+        </div>
+      </li>
+      } @empty {
+      <li class="muted">{{ t().timelineEmpty }}</li>
+      }
+    </ol>
+    @if (timeline().length > visibleTimeline().length) {
+    <button type="button" class="btn outline" (click)="showAll.set(true)">
+      {{ t().showAll }} ({{ timeline().length }})
+    </button>
+    }
+  </section>
+</div>
+} @else if (detailFailed()) {
+<div class="card empty">
+  <p>{{ t().loadError }}</p>
+  <button type="button" class="btn outline" (click)="store.refresh()">{{ t().retry }}</button>
+</div>
+} @else {
+<mat-spinner diameter="40" class="center"></mat-spinner>
+}

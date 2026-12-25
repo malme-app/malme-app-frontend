@@ -1,0 +1,111 @@
+<div class="tab-head">
+  <div>
+    <h2>{{ t().tabs.history }}</h2>
+    <p>{{ t().historyHint }}</p>
+  </div>
+  <app-view-switch [(mode)]="mode" />
+</div>
+
+<app-filter-bar
+  [dateLabel]="t().sentDate"
+  [showRange]="mode() === 'list'"
+  [marks]="marks()"
+  [fields]="fields()"
+  [count]="rows().length"
+  [(range)]="range"
+  [(values)]="values"
+/>
+
+@if (isCapped()) {
+<p class="notice">{{ t().historyCapped }}</p>
+}
+
+<div class="totals">
+  @for (total of totals(); track total.value) {
+  <button
+    type="button"
+    class="total {{ total.tone }}"
+    [class.active]="(values()['result'] ?? '') === total.value"
+    [attr.aria-pressed]="(values()['result'] ?? '') === total.value"
+    (click)="setResult(total.value)"
+  >
+    {{ total.label }} <strong>{{ total.count }}</strong>
+  </button>
+  }
+</div>
+
+@if (mode() === 'calendar') {
+<app-month-calendar [(month)]="month" [events]="events()" [legend]="legend()" />
+} @else {
+<div class="card table-card">
+  <div class="table-box">
+    <table>
+      <thead>
+        <tr>
+          <th appSort="time" [view]="view">{{ t().sentAt }}</th>
+          <th appSort="company" [view]="view">{{ t().company }}</th>
+          <th appSort="email" [view]="view">{{ t().recipients }}</th>
+          <th appSort="method" [view]="view">{{ t().method }}</th>
+          <th appSort="result" [view]="view">{{ t().result }}</th>
+          <th>Slack</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (mail of view.rows(); track mail.id) {
+        <tr>
+          <td class="nowrap">{{ jstDateTime(mail.createAt) }}</td>
+          <td class="name">
+            <button type="button" class="link" (click)="store.openCompany(mail.companyId)">
+              {{ mail.companyName }}
+            </button>
+          </td>
+          <td class="text">
+            @for (email of mail.recipients; track email) {
+            <div>
+              {{ email }}
+              @if (mail.rejectedRecipients.includes(email)) {
+              <span class="danger">({{ t().undelivered }})</span>
+              }
+            </div>
+            } @empty { — }
+          </td>
+          <td class="text">
+            @if (mail.trigger === 'auto') {
+            {{ t().methodAuto }}
+            } @else {
+            {{ t().methodManual }} <small>{{ mail.sentByEmail }}</small>
+            }
+          </td>
+          <td class="text">
+            @let badge = store.mailBadge(mail);
+            <span class="pill {{ badge.tone }}">{{ badge.label }}</span>
+            @if (mail.errorMessage) {
+            <small class="danger">{{ mail.errorMessage }}</small>
+            }
+          </td>
+          <td>
+            @if (isSlackUrl(mail.slackUrl)) {
+            <a
+              class="btn outline icon"
+              target="_blank"
+              rel="noopener noreferrer"
+              [href]="mail.slackUrl"
+              [attr.aria-label]="t().openSlack"
+              [title]="t().openSlack"
+            >
+              <mat-icon>open_in_new</mat-icon>
+            </a>
+            } @else { — }
+          </td>
+        </tr>
+        } @empty {
+        <tr>
+          <td colspan="6" class="empty">{{ t().historyEmpty }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-table-pager [view]="view" />
+</div>
+}

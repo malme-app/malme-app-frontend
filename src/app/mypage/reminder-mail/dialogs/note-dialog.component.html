@@ -1,0 +1,49 @@
+<app-dialog-title>{{ t().addNote }}</app-dialog-title>
+<mat-dialog-content>
+  <p class="muted">{{ t().noteHint }}</p>
+  <label class="field">
+    <span class="label">{{ t().contact }}</span>
+    <select class="input" [(ngModel)]="status">
+      @for (item of statuses; track item) {
+      <option [value]="item">{{ t().contacts[item] }}</option>
+      }
+    </select>
+  </label>
+  @if (status === 'mail_stop_requested' || status === 'not_renewing') {
+  <p class="notice">{{ t().noteStopHint }}</p>
+  }
+  <label class="field">
+    <span class="label">{{ t().memo }}</span>
+    <textarea class="input" rows="4" maxlength="1000" [(ngModel)]="note"></textarea>
+  </label>
+  <label class="field">
+    <span class="label">{{ t().slackLink }}</span>
+    <input
+      type="url"
+      class="input"
+      maxlength="500"
+      placeholder="https://malme.slack.com/archives/…"
+      [(ngModel)]="slackUrl"
+    />
+  </label>
+  @if (!isSlackValid) {
+  <p class="danger">{{ t().slackInvalid }}</p>
+  } @if (isEmpty) {
+  <p class="muted">{{ t().noteEmpty }}</p>
+  } @if (error()) {
+  <p class="danger" role="alert">{{ error() }}</p>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button type="button" class="btn outline" mat-dialog-close [disabled]="isBusy()">
+    {{ t().cancel }}
+  </button>
+  <button
+    type="button"
+    class="btn"
+    [disabled]="isBusy() || !isSlackValid || isEmpty"
+    (click)="submit()"
+  >
+    {{ t().save }}
+  </button>
+</mat-dialog-actions>

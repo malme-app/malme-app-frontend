@@ -1,0 +1,278 @@
+.mm {
+  .pills {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 4px;
+    overflow-x: auto;
+    border-radius: 999px;
+    background: #e2e8f0;
+
+    > .mat-icon {
+      margin: 0 6px 0 8px;
+      color: #475569;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 999px;
+      background: none;
+      color: #475569;
+      font: inherit;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+
+      &.active {
+        background: #fff;
+        color: #0f172a;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+      }
+    }
+  }
+
+  .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .field {
+    display: block;
+    min-width: 0;
+  }
+
+  .wide {
+    position: relative;
+    grid-column: span 2;
+  }
+
+  .filter-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+
+    &.static {
+      background: #fff;
+      cursor: default;
+    }
+  }
+
+  .date-field {
+    display: flex;
+    gap: 8px;
+  }
+
+  .date-button {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    overflow: hidden;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .picker-backdrop {
+    position: fixed;
+    z-index: 30;
+    inset: 0;
+  }
+
+  .picker {
+    position: absolute;
+    z-index: 31;
+    top: calc(100% + 8px);
+    left: 0;
+    display: grid;
+    gap: 12px;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+  }
+
+  .picker-head {
+    display: flex;
+    justify-content: space-between;
+
+    span {
+      display: inline-flex;
+      gap: 4px;
+    }
+  }
+
+  .picker-body {
+    display: flex;
+    gap: 20px;
+  }
+
+  .picker-quick {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    button {
+      padding: 7px 12px;
+      border: 0;
+      border-radius: 6px;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      white-space: nowrap;
+      cursor: pointer;
+
+      &:hover,
+      &.active {
+        background: #e2e8f0;
+      }
+    }
+  }
+
+  .picker-title {
+    width: 100%;
+    padding: 6px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      background: #f1f5f9;
+    }
+  }
+
+  .picker-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 34px);
+    text-align: center;
+
+    span {
+      font-size: 12px;
+      line-height: 28px;
+    }
+
+    button {
+      position: relative;
+      height: 34px;
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      background: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+
+      &:hover {
+        background: #f1f5f9;
+      }
+    }
+
+    .today {
+      box-shadow: inset 0 0 0 1px #2563eb;
+    }
+
+    .between {
+      border-radius: 0;
+      background: #e2e8f0;
+    }
+
+    .marked::after {
+      position: absolute;
+      bottom: 3px;
+      left: 15px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #2563eb;
+      content: '';
+    }
+
+    .selected {
+      background: #0f172a;
+      color: #fff;
+    }
+  }
+
+  .picker-foot {
+    display: flex;
+    gap: 8px;
+
+    .btn:first-child {
+      margin-right: auto;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .filter-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 700px) {
+    .filter-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .wide {
+      grid-column: auto;
+    }
+
+    .date-field {
+      flex-wrap: wrap;
+    }
+
+    .date-button {
+      flex-basis: 100%;
+    }
+
+    .picker {
+      right: 0;
+      width: auto;
+    }
+
+    .picker-body {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .picker-quick {
+      flex-flow: row wrap;
+    }
+
+    // One month at a time is enough on a phone.
+    .picker-month:last-child {
+      display: none;
+    }
+  }
+}
