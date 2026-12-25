@@ -29,9 +29,11 @@ const ja = {
   save: '保存',
   retry: '再読み込み',
   reload: '最新の情報に更新',
+  reloaded: '最新の情報に更新しました。',
   previousPage: '前へ',
   nextPage: '次へ',
   openCompany: '会社を開く',
+  cardHint: 'クリックすると、該当するデータだけを表示します。',
   openSlack: 'Slackで開く',
   copied: 'コピーしました。',
   copyFailed: 'コピーできませんでした。',
@@ -42,7 +44,7 @@ const ja = {
 
   attentionTitle: '現在のアラート',
   attentionHint:
-    '契約期限、メールの送信状況、ライセンスに注意点がある会社を、緊急度の高い順に表示します。',
+    '契約期限、メールの送信状況、ライセンスに注意点がある会社を、終了日の遅い順に表示します。',
   attentionTable: 'アラートのある会社',
   attentionEmpty: 'アラートのある会社はありません。',
   reason: 'アラート内容',
@@ -151,8 +153,24 @@ const ja = {
     log_slack: 'サーバーのログとSlackの通知から取り込んだ過去のデータです。',
     slack: 'Slackの通知から取り込んだ過去のデータです。サーバーのログは残っていません。'
   } as Record<MailSource, string>,
-  viewLog: 'ログを見る',
+  viewLog: 'AWSのログを見る',
   logTitle: '送信ログ',
+  logSteps: {
+    sending: 'メール送信を開始',
+    mailSent: 'メールを送信しました',
+    slackSent: 'Slackに通知しました'
+  },
+  logFields: {
+    plan: 'プラン',
+    to: '宛先',
+    cc: 'CC',
+    accepted: '受付済みの宛先',
+    rejected: '届かなかった宛先',
+    reason: '理由',
+    messageId: 'メールID'
+  },
+  rawLog: '元のログを表示',
+  openAwsLog: 'AWSで元のログを開く',
   total: '合計',
   partial: '一部失敗',
   undelivered: '未達',
@@ -342,9 +360,11 @@ const vi: Labels = {
   save: 'Lưu',
   retry: 'Tải lại',
   reload: 'Cập nhật dữ liệu mới nhất',
+  reloaded: 'Đã cập nhật dữ liệu mới nhất.',
   previousPage: 'Trang trước',
   nextPage: 'Trang sau',
   openCompany: 'Mở công ty',
+  cardHint: 'Bấm để chỉ xem các dòng thuộc mục này.',
   openSlack: 'Mở trong Slack',
   copied: 'Đã copy.',
   copyFailed: 'Không copy được.',
@@ -355,7 +375,7 @@ const vi: Labels = {
 
   attentionTitle: 'Cảnh báo hiện tại',
   attentionHint:
-    'Các công ty có điểm cần lưu ý về hạn hợp đồng, gửi mail hoặc license, xếp theo mức độ khẩn cấp.',
+    'Các công ty có điểm cần lưu ý về hạn hợp đồng, gửi mail hoặc license, ngày hết hạn xa nhất ở trên.',
   attentionTable: 'Công ty có cảnh báo',
   attentionEmpty: 'Không có công ty nào có cảnh báo.',
   reason: 'Nội dung cảnh báo',
@@ -464,8 +484,24 @@ const vi: Labels = {
     log_slack: 'Dữ liệu cũ, lấy từ log máy chủ và tin báo trên Slack.',
     slack: 'Dữ liệu cũ, lấy từ tin báo trên Slack. Log máy chủ không còn.'
   },
-  viewLog: 'Xem log',
+  viewLog: 'Xem log AWS',
   logTitle: 'Log gửi mail',
+  logSteps: {
+    sending: 'Bắt đầu gửi mail',
+    mailSent: 'Đã gửi mail',
+    slackSent: 'Đã báo lên Slack'
+  },
+  logFields: {
+    plan: 'Gói',
+    to: 'Người nhận',
+    cc: 'CC',
+    accepted: 'Máy chủ mail đã nhận',
+    rejected: 'Địa chỉ không gửi được',
+    reason: 'Lý do',
+    messageId: 'Mã mail'
+  },
+  rawLog: 'Xem log gốc',
+  openAwsLog: 'Mở log gốc trên AWS',
   total: 'Tổng số',
   partial: 'Lỗi một phần',
   undelivered: 'Không tới',

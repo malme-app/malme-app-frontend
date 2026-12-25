@@ -23,10 +23,11 @@ describe('MailSourceComponent', () => {
     return { element, openDialog, button: element.querySelector('button') };
   }
 
-  it('shows the log and the Slack link of a row imported from both', () => {
+  it('shows only the log and Slack icons of a row imported from both', () => {
     const mail = { source: 'log_slack', sourceLog: 'line', slackUrl };
     const { element, openDialog, button } = setup(mail);
-    expect(element.querySelector('.pill')?.textContent).toContain(LABELS.ja.sources.log_slack);
+    expect(element.querySelector('.pill')).toBeNull();
+    expect(button?.title).toBe(LABELS.ja.viewLog);
     expect(element.querySelector('a')?.href).toBe(slackUrl);
     button?.click();
     expect(openDialog).toHaveBeenCalledOnceWith(LogDialogComponent, mail, '720px');
@@ -38,12 +39,13 @@ describe('MailSourceComponent', () => {
     expect(element.querySelector('a')?.href).toBe(slackUrl);
   });
 
-  it('does not link to an address outside Slack', () => {
+  it('labels a row the system recorded and does not link outside Slack', () => {
     const { element } = setup({
       source: 'system',
       sourceLog: null,
       slackUrl: 'https://example.test'
     });
+    expect(element.querySelector('.pill')?.textContent).toContain(LABELS.ja.sources.system);
     expect(element.querySelector('a')).toBeNull();
   });
 });

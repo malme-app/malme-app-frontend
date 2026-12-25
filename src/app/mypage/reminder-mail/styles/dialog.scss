@@ -32,6 +32,39 @@
     justify-self: start;
   }
 
+  .log-steps {
+    margin: 0;
+    padding: 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    list-style: none;
+
+    li {
+      display: grid;
+      gap: 8px;
+      padding: 12px 16px;
+
+      + li {
+        border-top: 1px solid #e2e8f0;
+      }
+    }
+
+    .facts {
+      gap: 4px 16px;
+      font-size: 13px;
+    }
+  }
+
+  summary {
+    color: #334155;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  details .log {
+    margin-top: 8px;
+  }
+
   .mail-body {
     max-height: 280px;
     margin-top: -12px;

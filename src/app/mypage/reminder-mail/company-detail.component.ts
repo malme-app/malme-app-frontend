@@ -208,7 +208,7 @@ export class CompanyDetailComponent {
     this.requests.add(
       this.service
         .getCompany(companyId)
-        .pipe(takeUntilDestroyed(this.destroyRef))
+        .pipe(this.store.track(), takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: (detail) => this.detail.set(detail),
           error: (error) => {
@@ -221,7 +221,7 @@ export class CompanyDetailComponent {
     this.requests.add(
       this.service
         .getCompanyUsers(companyId)
-        .pipe(takeUntilDestroyed(this.destroyRef))
+        .pipe(this.store.track(), takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: (access) => this.access.set(access),
           error: () => this.accessFailed.set(true)

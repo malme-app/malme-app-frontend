@@ -4,6 +4,7 @@ import { computed, DestroyRef, inject, Injectable, Injector, signal } from '@ang
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
+import { defer, finalize, MonoTypeOperatorFunction, tap, timer } from 'rxjs';
 import { NotificationService } from 'src/app/service/notification.service';
 import {
   ContactStatus,
@@ -30,6 +31,8 @@ export interface Badge {
  * localStorage.setItem('reminder-mail-language', 'vi'), then reload. Remove the key to go back.
  */
 const LANGUAGE_KEY = 'reminder-mail-language';
+/** Long enough to see the reload icon turn when the answers come back at once. */
+const MIN_RELOAD_MS = 600;
 const CONTACT_TONES: Record<ContactStatus, Tone> = {
   renewing: 'green',
   not_renewing: 'grey',
@@ -53,10 +56,14 @@ export class ReminderMailStore {
   readonly state = signal<'loading' | 'ready' | 'failed' | 'forbidden'>('loading');
   /** Goes up after every change, so each screen loads its data again. */
   readonly version = signal(0);
+  /** True from a click on the reload button until every request it started has ended. */
+  readonly reloading = signal(false);
   // Kept in the address so that reload and the browser's back button work.
   readonly tab = signal<Tab>(TABS[0]);
   readonly companyId = signal<number | null>(null);
 
+  private pendingRequests = 0;
+  private reloadFailed = false;
   private readonly service = inject(ReminderMailService);
   private readonly notification = inject(NotificationService);
   private readonly dialog = inject(MatDialog);
@@ -85,6 +92,31 @@ export class ReminderMailStore {
   refresh() {
     this.loadCompanies();
     this.version.update((version) => version + 1);
+  }
+
+  /** The reload button: loads everything again and says when it is done. */
+  reload() {
+    if (this.reloading()) return;
+    this.reloading.set(true);
+    this.reloadFailed = false;
+    timer(MIN_RELOAD_MS).pipe(this.track(), takeUntilDestroyed(this.destroyRef)).subscribe();
+    this.refresh();
+  }
+
+  /** Counts a request, so that the reload button knows when all of them have ended. */
+  track<T>(): MonoTypeOperatorFunction<T> {
+    return (source) =>
+      defer(() => {
+        this.pendingRequests++;
+        return source.pipe(
+          tap({ error: () => (this.reloadFailed = true) }),
+          finalize(() => {
+            this.pendingRequests--;
+            // Later, because a screen may cancel a request only to send it again.
+            queueMicrotask(() => this.finishReload());
+          })
+        );
+      });
   }
 
   openDialog<T>(component: ComponentType<T>, data: unknown, width = '480px') {
@@ -165,11 +197,18 @@ export class ReminderMailStore {
     return { tone, label: this.t().mailStatuses[mail.status] };
   }
 
+  private finishReload() {
+    if (!this.reloading() || this.pendingRequests > 0 || this.destroyRef.destroyed) return;
+    this.reloading.set(false);
+    // A failed request has already shown its own message.
+    if (!this.reloadFailed) this.notify(this.t().reloaded);
+  }
+
   private loadCompanies() {
     this.today.set(todayJst());
     this.service
       .getCompanies()
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(this.track(), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (companies) => {
           this.companies.set(companies);

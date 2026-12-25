@@ -253,8 +253,15 @@
           } @if (item.mail) {
           <app-mail-source [mail]="item.mail" />
           } @else if (isSlackUrl(item.slackUrl)) {
-          <a target="_blank" rel="noopener noreferrer" [href]="item.slackUrl">
-            {{ t().openSlack }}
+          <a
+            class="btn outline icon logo-btn"
+            target="_blank"
+            rel="noopener noreferrer"
+            [attr.aria-label]="t().openSlack"
+            [title]="t().openSlack"
+            [href]="item.slackUrl"
+          >
+            <img src="./assets/images/slack.svg" alt="" />
           </a>
           }
         </div>

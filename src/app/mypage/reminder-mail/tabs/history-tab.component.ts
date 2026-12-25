@@ -184,6 +184,7 @@ export class HistoryTabComponent {
         map((page) => ({ ...page, hasMore: (loaded += page.data.length) < page.total })),
         takeWhile((page) => page.hasMore, true),
         toArray(),
+        this.store.track(),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe({

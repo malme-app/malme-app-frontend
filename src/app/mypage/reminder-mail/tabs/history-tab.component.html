@@ -21,12 +21,14 @@
 }
 
 <div class="totals">
-  @for (total of totals(); track total.value) {
+  @for (total of totals(); track total.value) { @let active = (values()['result'] ?? '') ===
+  total.value;
   <button
     type="button"
     class="total {{ total.tone }}"
-    [class.active]="(values()['result'] ?? '') === total.value"
-    [attr.aria-pressed]="(values()['result'] ?? '') === total.value"
+    [class.active]="active"
+    [attr.aria-pressed]="active"
+    [title]="t().cardHint"
     (click)="setResult(total.value)"
   >
     {{ total.label }} <strong>{{ total.count }}</strong>

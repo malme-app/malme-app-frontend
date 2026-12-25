@@ -256,7 +256,7 @@ export class LicenseTabComponent {
       }),
       this.service.getLicenseRuns()
     ])
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(this.store.track(), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ([schedule, runs]) => {
           this.schedule.set(schedule);

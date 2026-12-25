@@ -1,13 +1,40 @@
 <app-dialog-title>{{ t().logTitle }}</app-dialog-title>
 <mat-dialog-content>
-  <p>
-    <strong>{{ mail.companyName }}</strong> · {{ jstDateTime(mail.createAt) }} JST
-  </p>
-  <p class="muted">{{ t().sourceHints[mail.source] }}</p>
-  <pre class="log">{{ mail.sourceLog }}</pre>
+  <div>
+    <p>
+      <strong>{{ mail.companyName }}</strong> · {{ jstDateTime(mail.createAt) }} JST
+    </p>
+    <p class="muted">{{ t().sourceHints[mail.source] }}</p>
+  </div>
+  <ol class="log-steps">
+    @for (entry of log.entries; track $index) {
+    <li>
+      <div class="row between">
+        <strong>{{ entry.step ? t().logSteps[entry.step] : entry.text }}</strong>
+        <span class="muted">{{ entry.time.slice(11) }}</span>
+      </div>
+      @if (entry.step && entry.fields.length) {
+      <dl class="facts">
+        @for (field of entry.fields; track field.key) {
+        <dt>{{ t().logFields[field.key] }}</dt>
+        <dd [class.danger]="field.key === 'rejected'">{{ field.value }}</dd>
+        }
+      </dl>
+      }
+    </li>
+    }
+  </ol>
+  <details>
+    <summary>{{ t().rawLog }}</summary>
+    <pre class="log">{{ mail.sourceLog }}</pre>
+  </details>
 </mat-dialog-content>
 <mat-dialog-actions align="end">
-  @if (isSlackUrl(mail.slackUrl)) {
+  @if (log.url) {
+  <a class="btn outline" target="_blank" rel="noopener noreferrer" [href]="log.url">
+    <mat-icon aria-hidden="true">open_in_new</mat-icon>{{ t().openAwsLog }}
+  </a>
+  } @if (isSlackUrl(mail.slackUrl)) {
   <a class="btn outline" target="_blank" rel="noopener noreferrer" [href]="mail.slackUrl">
     <mat-icon aria-hidden="true">open_in_new</mat-icon>{{ t().openSlack }}
   </a>

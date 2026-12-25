@@ -17,12 +17,13 @@
 />
 
 <div class="totals">
-  @for (total of totals(); track total.value) {
+  @for (total of totals(); track total.value) { @let active = isTotalActive(total);
   <button
     type="button"
     class="total {{ total.tone }}"
-    [class.active]="isTotalActive(total)"
-    [attr.aria-pressed]="isTotalActive(total)"
+    [class.active]="active"
+    [attr.aria-pressed]="active"
+    [title]="t().cardHint"
     (click)="toggleTotal(total)"
   >
     {{ total.label }} <strong>{{ total.count }}</strong>
