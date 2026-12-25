@@ -1,0 +1,66 @@
+@let labels = t().registration; @let title = currentDate() ? labels.changePayment :
+labels.setPayment;
+<app-dialog-title>{{ title }}</app-dialog-title>
+<mat-dialog-content>
+  <ng-template #facts>
+    <dt>{{ t().company }}</dt>
+    <dd>{{ companyName }}</dd>
+    <dt>{{ t().plan }}</dt>
+    <dd>{{ contract().planName }}（{{ t().licenses(contract().licenseCount) }}）</dd>
+    <dt>{{ t().period }}</dt>
+    <dd>
+      {{ contract().start ? jstDate(contract().start!) : '—' }} –
+      {{ contract().end ? lastValidDay(contract().end!) : '—' }}
+    </dd>
+  </ng-template>
+  @if (isConfirming()) {
+  <app-confirm-step
+    [lines]="[labels.effects[effect()]]"
+    [disabled]="isBusy()"
+    [(checked)]="isChecked"
+  >
+    <dl class="facts">
+      <ng-container [ngTemplateOutlet]="facts" />
+      <dt>{{ labels.paymentDate }}</dt>
+      <dd>
+        {{ currentText() }} → <strong>{{ paymentDate() }}</strong>
+      </dd>
+      @if (memo().trim()) {
+      <dt>{{ t().memo }}</dt>
+      <dd>{{ memo() }}</dd>
+      }
+    </dl>
+  </app-confirm-step>
+  } @else {
+  <dl class="facts">
+    <ng-container [ngTemplateOutlet]="facts" />
+    <dt>{{ labels.paymentDate }}</dt>
+    <dd>{{ currentText() }}</dd>
+  </dl>
+  <label>
+    <span class="label">{{ title }}</span>
+    <input type="date" class="input" [max]="store.today()" [(ngModel)]="paymentDate" />
+  </label>
+  @if (isFuture()) {
+  <p class="danger">{{ labels.futurePayment }}</p>
+  } @if (isSame()) {
+  <p class="danger">{{ labels.samePayment }}</p>
+  }
+  <label>
+    <span class="label">{{ labels.memoOptional }}</span>
+    <textarea class="input" rows="2" maxlength="1000" [(ngModel)]="memo"></textarea>
+  </label>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <app-form-actions [dialog]="this" [submitLabel]="title">
+    <button
+      type="button"
+      class="btn"
+      [disabled]="!paymentDate() || isFuture() || isSame()"
+      (click)="review()"
+    >
+      {{ t().review }}
+    </button>
+  </app-form-actions>
+</mat-dialog-actions>

@@ -15,7 +15,7 @@ export abstract class BaseDialog {
   readonly isConfirming = signal(false);
   readonly isChecked = signal(false);
   protected readonly service = inject(ReminderMailService);
-  private readonly dialogRef = inject(MatDialogRef);
+  protected readonly dialogRef = inject(MatDialogRef);
 
   /** After a 409 the shown data is out of date: dialogs that confirm data load it again. */
   protected onConflict() {}

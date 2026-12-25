@@ -1,11 +1,14 @@
 import {
   AttentionReason,
+  CompanyChange,
   ContactStatus,
+  LicenseEffect,
   LicenseRun,
   MailSource,
   MailStatus,
   RunStatus
 } from 'src/app/service/reminder-mail.service';
+import { PaymentChoice } from './dialogs/contract-form';
 
 // Used by this page only; the rest of mypage stays Japanese.
 export type Language = 'ja' | 'vi';
@@ -30,6 +33,7 @@ const ja = {
   retry: '再読み込み',
   reload: '最新の情報に更新',
   reloaded: '最新の情報に更新しました。',
+  pagination: 'ページ送り',
   previousPage: '前へ',
   nextPage: '次へ',
   openCompany: '会社を開く',
@@ -233,7 +237,7 @@ const ja = {
   licenseCount: 'ライセンス数',
   startDate: '契約開始日',
   price: '価格（税込・円）',
-  payDate: '支払日',
+  payDate: '入金日',
   contractHistory: 'その他の契約',
   noOtherContract: 'その他の契約はありません。',
   free: '無料',
@@ -336,7 +340,104 @@ const ja = {
   resyncFailed: '再同期に失敗しました。実行結果をご確認ください。',
   loadError: 'データを取得できませんでした。',
   saveError: '保存できませんでした。',
-  forbidden: 'この画面を利用する権限がありません。'
+  forbidden: 'この画面を利用する権限がありません。',
+
+  registration: {
+    renew: '契約を更新',
+    addCompany: '会社を追加',
+    addUser: 'ユーザーを追加',
+    setPayment: '入金日を登録',
+    changePayment: '入金日を変更',
+    paymentUnconfirmed: '入金未確認',
+    waiting: '入金待ち',
+    planHint: '価格はプランの設定に基づき自動で計算され、この画面では変更できません。',
+    addPlan: 'プランを追加',
+    removePlan: 'プランを削除',
+    selectPlan: '選択してください',
+    samePlan: '同じプランは 1 行にまとめてください。',
+    licenseRange: 'ライセンス数は 1～100 で入力してください。',
+    orderDate: '申込日',
+    orderDateOptional: '申込日（任意）',
+    orderDateHint: '空欄の場合は契約開始日になります。',
+    endBeforeStart: '契約終了日は契約開始日以降にしてください。',
+    payment: '入金状況',
+    payments: {
+      waiting: '入金待ち（入金日の登録後に利用できます）',
+      paid: '入金済み',
+      early: '入金確認前に利用を開始'
+    } as Record<PaymentChoice, string>,
+    paymentDate: '入金日',
+    futurePayment: '入金日に未来の日付は指定できません。',
+    samePayment: '現在と同じ入金日です。',
+    memoOptional: 'メモ（任意）',
+    unitPrice: '単価',
+    subtotal: '小計',
+    totalPrice: '合計（税込）',
+    duplicatePlans: (names: string) => `同じプランと期間の契約がすでに登録されています: ${names}`,
+    effects: {
+      starts_automatically: '契約開始日に、ライセンスが自動でオンになります。',
+      needs_resync:
+        '契約開始日を過ぎているため、ライセンスは自動ではオンになりません。保存後に開く画面で再同期してください。',
+      waits_for_payment: '入金日を登録するまで、ライセンスはオンになりません。',
+      already_ended: '契約期間がすでに終了しているため、ライセンスはオンになりません。',
+      unchanged: 'ライセンスの状態は変わりません。'
+    } as Record<LicenseEffect, string>,
+    warnEarly: '入金が確認できていなくても、お客様は製品を利用できるようになります。',
+    warnOverlap: (plan: string, start: string, end: string) =>
+      `既存の契約と期間が重なっています: ${plan}（${start} – ${end}）`,
+    warnGap: (plan: string, end: string) =>
+      `前の契約との間に、利用できない期間があります: ${plan}（${end} 終了）`,
+    warnContact: (status: string) => `連絡状況が「${status}」に変わります。`,
+    warnNoDelete: '登録した内容は、この画面では削除できません。',
+    renewed: '更新契約を登録しました。',
+    paymentSaved: '入金日を登録しました。',
+
+    userHint: 'Azure にアカウントがあるユーザーのみ追加できます。',
+    emailInvalid: 'メールアドレスの形式が正しくありません。',
+    makeAdmin: '会社の管理者にする',
+    notInAzure: (email: string) => `Azure にアカウントがありません: ${email}`,
+    alreadyMember: (email: string) => `すでにこの会社に登録されています: ${email}`,
+    otherCompany: (email: string, company: string) =>
+      `別の会社に登録されています: ${email}（${company}）`,
+    accountDisabled: 'この Azure アカウントは無効のため、ログインできません。',
+    role: '権限',
+    warnUserAdded: (company: string) =>
+      `このユーザーは「${company}」のユーザーとしてマイページを利用できるようになります。`,
+    warnUserLicense: (licenses: string) =>
+      `現在のライセンス（${licenses}）は自動では付与されません。追加後に開く画面で再同期してください。`,
+    warnUserNoLicense: '有効な契約がないため、ライセンスは付与されません。',
+    userSaved: 'ユーザーを追加しました。',
+
+    steps: ['会社', '契約', 'ユーザー', '宛先・メモ'],
+    next: '次へ',
+    department: '部署名（任意）',
+    duplicateCompany: (name: string) => `同じ会社名と部署の会社がすでに登録されています: ${name}`,
+    similarCompanies: '似た名前の会社があります。同じ会社でないかご確認ください。',
+    continueAnyway: '別の会社として続ける',
+    usersOptional: 'ユーザーは後から追加することもできます。',
+    recipientsHint: '更新リマインドメールを受け取るお客様のアドレスです。',
+    add: '追加',
+    remove: '削除',
+    alreadyListed: 'すでに追加されています。',
+    listFull: (count: number) => `追加できるのは ${count} 件までです。`,
+    pendingEmail: '入力中のメールアドレスを追加するか、消去してください。',
+    addUserEmails: 'ユーザーのメールアドレスを追加',
+    warnSimilar: (names: string) => `似た名前の会社がすでに登録されています: ${names}`,
+    warnNoUsers: 'ユーザーが登録されていないため、まだ誰も利用できません。',
+    warnNoRecipients: '宛先がないため、更新リマインドメールは送信されません。',
+    companySaved: '会社を追加しました。',
+
+    leave: '入力した内容は保存されず、失われます。',
+    keepEditing: '入力に戻る',
+    discard: '破棄して閉じる',
+
+    history: {
+      renewal_added: '契約を更新',
+      company_created: '会社を追加',
+      payment_date_set: '入金日を登録',
+      user_added: 'ユーザーを追加'
+    } as Record<CompanyChange['type'], string>
+  }
 };
 
 export type Labels = typeof ja;
@@ -361,6 +462,7 @@ const vi: Labels = {
   retry: 'Tải lại',
   reload: 'Cập nhật dữ liệu mới nhất',
   reloaded: 'Đã cập nhật dữ liệu mới nhất.',
+  pagination: 'Phân trang',
   previousPage: 'Trang trước',
   nextPage: 'Trang sau',
   openCompany: 'Mở công ty',
@@ -668,7 +770,101 @@ const vi: Labels = {
   resyncFailed: 'Đồng bộ thất bại. Hãy xem kết quả chạy.',
   loadError: 'Không tải được dữ liệu.',
   saveError: 'Không lưu được.',
-  forbidden: 'Bạn không có quyền dùng màn hình này.'
+  forbidden: 'Bạn không có quyền dùng màn hình này.',
+
+  registration: {
+    renew: 'Gia hạn hợp đồng',
+    addCompany: 'Thêm công ty',
+    addUser: 'Thêm người dùng',
+    setPayment: 'Nhập ngày thanh toán',
+    changePayment: 'Đổi ngày thanh toán',
+    paymentUnconfirmed: 'Chưa xác nhận thanh toán',
+    waiting: 'Chờ thanh toán',
+    planHint: 'Giá được tính tự động theo gói, không sửa được ở màn hình này.',
+    addPlan: 'Thêm gói',
+    removePlan: 'Bỏ gói',
+    selectPlan: 'Hãy chọn',
+    samePlan: 'Hãy gộp các gói giống nhau vào một dòng.',
+    licenseRange: 'Số license phải từ 1 đến 100.',
+    orderDate: 'Ngày đặt hàng',
+    orderDateOptional: 'Ngày đặt hàng (không bắt buộc)',
+    orderDateHint: 'Để trống thì lấy ngày bắt đầu hợp đồng.',
+    endBeforeStart: 'Ngày hết hạn không được trước ngày bắt đầu.',
+    payment: 'Tình trạng thanh toán',
+    payments: {
+      waiting: 'Chờ thanh toán (dùng được sau khi nhập ngày thanh toán)',
+      paid: 'Đã thanh toán',
+      early: 'Cho dùng trước khi xác nhận thanh toán'
+    },
+    paymentDate: 'Ngày thanh toán',
+    futurePayment: 'Ngày thanh toán không được ở tương lai.',
+    samePayment: 'Trùng với ngày thanh toán hiện tại.',
+    memoOptional: 'Ghi chú (không bắt buộc)',
+    unitPrice: 'Đơn giá',
+    subtotal: 'Thành tiền',
+    totalPrice: 'Tổng (gồm thuế)',
+    duplicatePlans: (names) => `Đã có hợp đồng cùng gói và cùng thời hạn: ${names}`,
+    effects: {
+      starts_automatically: 'License tự bật vào ngày bắt đầu hợp đồng.',
+      needs_resync:
+        'Đã qua ngày bắt đầu nên license không tự bật. Hãy đồng bộ lại ở màn hình mở ra sau khi lưu.',
+      waits_for_payment: 'License chưa bật cho đến khi nhập ngày thanh toán.',
+      already_ended: 'Hợp đồng đã hết hạn nên license không bật.',
+      unchanged: 'Trạng thái license không thay đổi.'
+    },
+    warnEarly: 'Khách hàng dùng được sản phẩm dù chưa xác nhận thanh toán.',
+    warnOverlap: (plan, start, end) => `Trùng thời gian với hợp đồng: ${plan} (${start} – ${end})`,
+    warnGap: (plan, end) => `Có khoảng trống sau hợp đồng trước: ${plan} (hết hạn ${end})`,
+    warnContact: (status) => `Tình trạng liên lạc sẽ đổi thành "${status}".`,
+    warnNoDelete: 'Nội dung đã lưu không xóa được ở màn hình này.',
+    renewed: 'Đã lưu hợp đồng gia hạn.',
+    paymentSaved: 'Đã lưu ngày thanh toán.',
+
+    userHint: 'Chỉ thêm được người đã có tài khoản Azure.',
+    emailInvalid: 'Địa chỉ email không đúng định dạng.',
+    makeAdmin: 'Đặt làm quản trị viên của công ty',
+    notInAzure: (email) => `Không có tài khoản Azure: ${email}`,
+    alreadyMember: (email) => `Đã thuộc công ty này: ${email}`,
+    otherCompany: (email, company) => `Đang thuộc công ty khác: ${email} (${company})`,
+    accountDisabled: 'Tài khoản Azure này đang bị khóa nên không đăng nhập được.',
+    role: 'Quyền',
+    warnUserAdded: (company) =>
+      `Người này sẽ dùng được mypage với tư cách người dùng của ${company}.`,
+    warnUserLicense: (licenses) =>
+      `License hiện tại (${licenses}) không tự cấp. Hãy đồng bộ lại ở màn hình mở ra sau khi thêm.`,
+    warnUserNoLicense: 'Không có hợp đồng còn hạn nên không được cấp license.',
+    userSaved: 'Đã thêm người dùng.',
+
+    steps: ['Công ty', 'Hợp đồng', 'Người dùng', 'Người nhận, ghi chú'],
+    next: 'Tiếp',
+    department: 'Phòng ban (không bắt buộc)',
+    duplicateCompany: (name) => `Đã có công ty cùng tên và phòng ban: ${name}`,
+    similarCompanies: 'Có công ty tên gần giống. Hãy kiểm tra xem có phải cùng một công ty không.',
+    continueAnyway: 'Tiếp tục, đây là công ty khác',
+    usersOptional: ' Có thể thêm người dùng sau.',
+    recipientsHint: 'Địa chỉ khách hàng sẽ nhận mail nhắc gia hạn.',
+    add: 'Thêm',
+    remove: 'Bỏ',
+    alreadyListed: 'Đã có trong danh sách.',
+    listFull: (count) => `Chỉ thêm được tối đa ${count} mục.`,
+    pendingEmail: 'Hãy thêm hoặc xóa địa chỉ email đang nhập.',
+    addUserEmails: 'Thêm email của người dùng',
+    warnSimilar: (names) => `Đã có công ty tên gần giống: ${names}`,
+    warnNoUsers: 'Chưa có người dùng nên chưa ai dùng được.',
+    warnNoRecipients: 'Chưa có người nhận nên mail nhắc gia hạn sẽ không được gửi.',
+    companySaved: 'Đã thêm công ty.',
+
+    leave: 'Nội dung đã nhập chưa được lưu và sẽ bị mất.',
+    keepEditing: 'Quay lại nhập',
+    discard: 'Bỏ và đóng',
+
+    history: {
+      renewal_added: 'Gia hạn hợp đồng',
+      company_created: 'Thêm công ty',
+      payment_date_set: 'Nhập ngày thanh toán',
+      user_added: 'Thêm người dùng'
+    }
+  }
 };
 
 export const LABELS: Record<Language, Labels> = { ja, vi };

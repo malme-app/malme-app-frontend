@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CONTACT_STATUSES, ReminderCompany } from 'src/app/service/reminder-mail.service';
+import { CompanyDialogComponent } from '../dialogs/company-dialog.component';
 import { ViewMode } from '../parts/view-switch.component';
 import { ReminderMailStore } from '../reminder-mail.store';
 import {
@@ -161,6 +162,10 @@ export class CompaniesTabComponent {
     this.values.update((values) => ({ ...values, mail: values['mail'] === value ? '' : value }));
   }
 
+  addCompany() {
+    this.store.openDialog(CompanyDialogComponent, null, '640px');
+  }
+
   exportCsv() {
     const t = this.t();
     const header = [
@@ -183,7 +188,9 @@ export class CompaniesTabComponent {
         company.startDate,
         company.expirationDate,
         company.price,
-        company.payAt && jstDate(company.payAt),
+        company.paymentUnconfirmed
+          ? t.registration.paymentUnconfirmed
+          : company.payAt && jstDate(company.payAt),
         this.store.enabledCount(company),
         company.recipients.length
       ]);

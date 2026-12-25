@@ -1,0 +1,108 @@
+@let contract = form(); @let labels = t().registration;
+<div class="plan-lines">
+  @for (line of contract.lines(); track $index) {
+  <div class="plan-line">
+    <label>
+      <span class="label">{{ t().plan }}</span>
+      <select
+        class="input"
+        [ngModel]="line.planId"
+        (ngModelChange)="contract.updateLine($index, { planId: $event })"
+      >
+        <option [ngValue]="null" disabled>{{ labels.selectPlan }}</option>
+        @for (plan of plans(); track plan.id) {
+        <option [ngValue]="plan.id">{{ plan.name }}（¥{{ plan.price | number }}）</option>
+        }
+      </select>
+    </label>
+    <label>
+      <span class="label">{{ t().licenseCount }}</span>
+      <input
+        type="number"
+        class="input"
+        min="1"
+        step="1"
+        [max]="maxLicenses"
+        [ngModel]="line.licenses"
+        (ngModelChange)="contract.updateLine($index, { licenses: $event })"
+      />
+    </label>
+    <button
+      type="button"
+      class="btn ghost icon"
+      [disabled]="contract.lines().length === 1"
+      [attr.aria-label]="labels.removePlan"
+      [title]="labels.removePlan"
+      (click)="contract.removeLine($index)"
+    >
+      <mat-icon>delete_outline</mat-icon>
+    </button>
+  </div>
+  }
+  <button
+    type="button"
+    class="btn outline small"
+    [disabled]="contract.lines().length >= maxPlans"
+    (click)="contract.addLine()"
+  >
+    <mat-icon aria-hidden="true">add</mat-icon>{{ labels.addPlan }}
+  </button>
+</div>
+@if (contract.hasSamePlan()) {
+<p class="danger">{{ labels.samePlan }}</p>
+} @if (contract.hasWrongCount()) {
+<p class="danger">{{ labels.licenseRange }}</p>
+}
+<p class="muted">{{ labels.planHint }}</p>
+
+<div class="form-grid">
+  <label>
+    <span class="label">{{ t().startDate }}</span>
+    <input
+      type="date"
+      class="input"
+      [ngModel]="contract.startDate()"
+      (ngModelChange)="contract.setStart($event)"
+    />
+  </label>
+  <label>
+    <span class="label">{{ t().endDate }}</span>
+    <input type="date" class="input" [min]="contract.startDate()" [(ngModel)]="contract.endDate" />
+  </label>
+  <label>
+    <span class="label">{{ labels.orderDateOptional }}</span>
+    <input type="date" class="input" [(ngModel)]="contract.orderDate" />
+    <small>{{ labels.orderDateHint }}</small>
+  </label>
+</div>
+@if (contract.endsBeforeStart()) {
+<p class="danger">{{ labels.endBeforeStart }}</p>
+}
+
+<div role="radiogroup" [attr.aria-label]="labels.payment">
+  <span class="label">{{ labels.payment }}</span>
+  <div class="check-list">
+    @for (choice of paymentChoices; track choice) {
+    <label>
+      <input
+        type="radio"
+        name="payment"
+        [value]="choice"
+        [checked]="contract.payment() === choice"
+        (change)="contract.payment.set(choice)"
+      />
+      {{ labels.payments[choice] }}
+    </label>
+    }
+  </div>
+</div>
+@if (contract.payment() === 'paid') {
+<label>
+  <span class="label">{{ labels.paymentDate }}</span>
+  <input type="date" class="input" [max]="store.today()" [(ngModel)]="contract.paymentDate" />
+</label>
+@if (contract.isPaymentInFuture()) {
+<p class="danger">{{ labels.futurePayment }}</p>
+} } @if (contract.payment() === 'early') {
+<p class="notice">{{ labels.warnEarly }}</p>
+}

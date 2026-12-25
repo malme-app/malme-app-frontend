@@ -1,0 +1,28 @@
+@let form = dialog();
+<!-- Next to the buttons, because the form above can be scrolled. -->
+@if (form.error()) {
+<p class="danger form-error" role="alert">{{ form.error() }}</p>
+} @if (form.isLeaving()) {
+<strong class="danger leave" role="alert">{{ t().registration.leave }}</strong>
+<button type="button" class="btn outline" (click)="form.isLeaving.set(false)" #keep>
+  {{ t().registration.keepEditing }}
+</button>
+<button type="button" class="btn destructive" (click)="form.discard()">
+  {{ t().registration.discard }}
+</button>
+} @else if (form.isConfirming()) {
+<button type="button" class="btn outline" [disabled]="form.isBusy()" (click)="form.back()">
+  {{ t().goBack }}
+</button>
+<button
+  type="button"
+  class="btn"
+  [disabled]="form.isBusy() || !form.isChecked()"
+  (click)="form.submit()"
+>
+  {{ submitLabel() }}
+</button>
+} @else {
+<button type="button" class="btn outline" mat-dialog-close>{{ t().cancel }}</button>
+<ng-content></ng-content>
+}

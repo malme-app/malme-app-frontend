@@ -11,17 +11,23 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
 import {
+  CompanyChange,
   CompanyDetail,
   CompanyUsers,
+  Contract,
   EmailRecipient,
+  LicenseName,
   MailHistory,
   ReminderMailService
 } from 'src/app/service/reminder-mail.service';
 import { NoteDialogComponent, NoteDialogData } from './dialogs/note-dialog.component';
+import { PaymentDialogComponent, PaymentDialogData } from './dialogs/payment-dialog.component';
+import { RenewalDialogComponent, RenewalDialogData } from './dialogs/renewal-dialog.component';
 import { ResendDialogComponent } from './dialogs/resend-dialog.component';
 import { ResyncDialogComponent } from './dialogs/resync-dialog.component';
 import { SummaryDialogComponent, SummaryDialogData } from './dialogs/summary-dialog.component';
 import { ToggleDialogComponent, ToggleDialogData } from './dialogs/toggle-dialog.component';
+import { UserDialogComponent, UserDialogData } from './dialogs/user-dialog.component';
 import { ReminderMailStore } from './reminder-mail.store';
 import { isSlackUrl, jstDate, jstDateTime, lastValidDay, Tone } from './reminder-mail.util';
 
@@ -39,6 +45,12 @@ interface TimelineItem {
 }
 
 const TIMELINE_SIZE = 10;
+const REGISTRATION_ICONS: Record<CompanyChange['type'], string> = {
+  renewal_added: 'autorenew',
+  company_created: 'business',
+  payment_date_set: 'payments',
+  user_added: 'person_add'
+};
 const AZURE_USER_URL =
   'https://portal.azure.com/#@malmeapp.onmicrosoft.com/view/Microsoft_AAD_UsersAndTenants/UserProfileMenuBlade/~/overview/userId/';
 
@@ -59,6 +71,7 @@ export class CompanyDetailComponent {
 
   readonly detail = signal<CompanyDetail | null>(null);
   readonly access = signal<CompanyUsers | null>(null);
+  readonly registrations = signal<CompanyChange[]>([]);
   readonly detailFailed = signal(false);
   readonly accessFailed = signal(false);
   readonly showAll = signal(false);
@@ -85,18 +98,34 @@ export class CompanyDetailComponent {
     const detail = this.detail();
     if (!detail) return [];
     const t = this.t();
+    // A note saved by a renewal is shown as the badge of that renewal.
+    const ownNotes = new Set(this.registrations().map((change) => change.contactNoteId));
     return [
-      ...detail.notes.map(
-        (note): TimelineItem => ({
-          ...note,
-          icon: 'chat_bubble_outline',
-          title: t.noteTitle,
-          tone: this.store.contactBadge(note.status).tone,
-          badge: t.contacts[note.status],
-          by: note.createdByEmail,
-          text: note.note
-        })
-      ),
+      ...this.registrations().map((change): TimelineItem => {
+        const note = detail.notes.find((item) => item.id === change.contactNoteId);
+        return {
+          ...change,
+          icon: REGISTRATION_ICONS[change.type],
+          title: t.registration.history[change.type],
+          tone: note ? this.store.contactBadge(note.status).tone : 'grey',
+          badge: note && t.contacts[note.status],
+          by: change.staffEmail,
+          text: [this.registrationText(change), change.memo].filter(Boolean).join('\n')
+        };
+      }),
+      ...detail.notes
+        .filter((note) => !ownNotes.has(note.id))
+        .map(
+          (note): TimelineItem => ({
+            ...note,
+            icon: 'chat_bubble_outline',
+            title: t.noteTitle,
+            tone: this.store.contactBadge(note.status).tone,
+            badge: t.contacts[note.status],
+            by: note.createdByEmail,
+            text: note.note
+          })
+        ),
       ...detail.changes.map((change): TimelineItem => {
         const enabled = Number(change.enabled) === 1;
         return {
@@ -186,12 +215,59 @@ export class CompanyDetailComponent {
     this.store.openDialog(ResyncDialogComponent, this.companyId(), '560px');
   }
 
+  renew(contracts: Contract[]) {
+    const data: RenewalDialogData = { companyId: this.companyId(), contracts };
+    this.store.openDialog(RenewalDialogComponent, data, '640px');
+  }
+
+  setPayment(contract: Contract) {
+    const data: PaymentDialogData = { companyId: this.companyId(), contract };
+    this.store.openDialog(PaymentDialogComponent, data);
+  }
+
+  paymentLabel(contract: Contract): string {
+    const { changePayment, setPayment } = this.t().registration;
+    return contract.payAt && !contract.paymentUnconfirmed ? changePayment : setPayment;
+  }
+
+  addUser(licenses: LicenseName[]) {
+    const data: UserDialogData = { companyId: this.companyId(), licenses };
+    this.store.openDialog(UserDialogComponent, data);
+  }
+
   copySummary() {
     const company = this.company();
     const detail = this.detail();
     if (!company || !detail) return;
     const data: SummaryDialogData = { company, detail };
     this.store.openDialog(SummaryDialogComponent, data);
+  }
+
+  private registrationText(change: CompanyChange): string {
+    const t = this.t();
+    const { registration } = t;
+    if (change.type === 'user_added') {
+      const { name, email, isAdmin } = change.data;
+      return `${[name, email].filter(Boolean).join(' · ')}（${isAdmin ? t.admin : t.member}）`;
+    }
+    if (change.type === 'payment_date_set') {
+      const { planName, previousPayAt, wasUnconfirmed, paymentDate } = change.data;
+      const before = wasUnconfirmed
+        ? registration.paymentUnconfirmed
+        : previousPayAt
+        ? jstDate(previousPayAt)
+        : registration.waiting;
+      return `${planName}\n${registration.paymentDate}: ${before} → ${paymentDate}`;
+    }
+    const { plans, total, startDate, endDate, paymentDate, allowBeforePayment } = change.data;
+    const payment = allowBeforePayment
+      ? registration.payments.early
+      : paymentDate ?? registration.waiting;
+    return [
+      plans.map((plan) => `${plan.planName} × ${plan.licenses}`).join('、'),
+      `${startDate} – ${endDate} · ¥${total.toLocaleString('ja-JP')}`,
+      `${registration.paymentDate}: ${payment}`
+    ].join('\n');
   }
 
   private load(companyId: number) {
@@ -201,6 +277,7 @@ export class CompanyDetailComponent {
     if (this.detail()?.companyId !== companyId) {
       this.detail.set(null);
       this.access.set(null);
+      this.registrations.set([]);
       this.showAll.set(false);
     }
     this.detailFailed.set(false);
@@ -215,6 +292,15 @@ export class CompanyDetailComponent {
             this.detailFailed.set(true);
             this.store.showError(error);
           }
+        })
+    );
+    this.requests.add(
+      this.service
+        .getCompanyChanges(companyId)
+        .pipe(this.store.track(), takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (changes) => this.registrations.set(changes),
+          error: (error) => this.store.showError(error)
         })
     );
     // Azure answers slowly, so the users come in after the rest.

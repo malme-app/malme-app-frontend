@@ -1,0 +1,45 @@
+@let contract = preview(); @let labels = t().registration;
+<div class="table-box">
+  <table class="price-table">
+    <thead>
+      <tr>
+        <th>{{ t().plan }}</th>
+        <th>{{ t().licenseCount }}</th>
+        <th>{{ labels.unitPrice }}</th>
+        <th>{{ labels.subtotal }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (line of contract.lines; track line.planId) {
+      <tr>
+        <td>{{ line.planName }}</td>
+        <td>{{ line.licenses }}</td>
+        <td>¥{{ line.unitPrice | number }}</td>
+        <td>¥{{ line.subtotal | number }}</td>
+      </tr>
+      }
+    </tbody>
+    <tfoot>
+      <tr>
+        <th colspan="3">{{ labels.totalPrice }}</th>
+        <td>
+          <strong>¥{{ contract.total | number }}</strong>
+        </td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+<dl class="facts">
+  <dt>{{ t().period }}</dt>
+  <dd>{{ jstDate(contract.start) }} – {{ lastValidDay(contract.end) }}</dd>
+  <dt>{{ labels.orderDate }}</dt>
+  <dd>{{ jstDate(contract.signedAt) }}</dd>
+  <dt>{{ labels.paymentDate }}</dt>
+  <dd>
+    @if (contract.paymentUnconfirmed) {
+    <span class="pill yellow">{{ labels.paymentUnconfirmed }}</span>
+    } @else {
+    {{ contract.payAt ? jstDate(contract.payAt) : labels.waiting }}
+    }
+  </dd>
+</dl>
