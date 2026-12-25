@@ -15,10 +15,10 @@ const ja = {
   globalSearch: '会社名・メールアドレスで検索',
   back: 'ダッシュボードへ戻る',
   tabs: {
-    attention: '対応が必要',
+    license: 'ライセンス予定',
     companies: '会社一覧',
     history: '送信履歴',
-    license: 'ライセンス予定'
+    attention: 'アラート'
   },
   today: '日本時間 (JST)',
   all: 'すべて',
@@ -39,11 +39,12 @@ const ja = {
   items: (count: number) => `${count} 件`,
   licenses: (count: number) => `${count} ライセンス`,
 
-  attentionTitle: '本日の対応リスト',
-  attentionHint: '契約期限やメールの送信状況から、対応が必要な会社を優先順に表示します。',
-  attentionTable: '対応が必要な会社',
-  attentionEmpty: '対応が必要な会社はありません。',
-  reason: '対応理由',
+  attentionTitle: '現在のアラート',
+  attentionHint:
+    '契約期限、メールの送信状況、ライセンスに注意点がある会社を、緊急度の高い順に表示します。',
+  attentionTable: 'アラートのある会社',
+  attentionEmpty: 'アラートのある会社はありません。',
+  reason: 'アラート内容',
   company: '会社名',
   endDate: '契約終了日',
   memo: 'メモ',
@@ -240,7 +241,8 @@ const ja = {
 
   noteHint: 'お客様の回答や依頼を記録します。',
   noteEmpty: '連絡状況を変更するか、メモまたは Slack リンクを入力してください。',
-  noteStopHint: '記録だけではメールは止まりません。停止するには、会社画面で宛先をオフにしてください。',
+  noteStopHint:
+    '記録だけではメールは止まりません。停止するには、会社画面で宛先をオフにしてください。',
   slackLink: 'Slackメッセージのリンク（任意）',
   slackInvalid: 'https://〇〇.slack.com/ で始まるリンクを入力してください。',
   toggleOnTitle: '宛先をオンにする',
@@ -272,6 +274,26 @@ const ja = {
   selectUsers: 'ユーザーを選択してください。',
   resyncRun: (count: number) => `${count} 名を再同期`,
 
+  goBack: '戻る',
+  review: '内容を確認',
+  confirmTitle: '実行前にご確認ください',
+  confirmCheck: '上記の内容を確認しました。',
+  warnSendNow: (count: number) =>
+    `「メールを送信」を押すと、お客様の宛先 ${count} 件へすぐに送信されます。`,
+  warnNoRecall: '送信したメールは取り消せません。',
+  warnSentToday: 'この会社には本日すでにメールを送信しています。二重送信にご注意ください。',
+  warnResyncNow: (count: number) =>
+    `実行すると、${count} 名のライセンスが Azure 上ですぐに書き換わります。`,
+  warnLosing: (count: number) =>
+    `${count} 名は現在のライセンスの一部またはすべてを失い、該当製品を利用できなくなります。`,
+  warnUnknown: '現在のライセンスを取得できなかったユーザーが含まれています（「?」と表示）。',
+  warnNoUndo: 'この操作を元に戻すボタンはありません。',
+  warnRecipientOn: 'このアドレスには、今後の更新リマインドメールが送信されます。',
+  warnRecipientOff: 'このアドレスには、今後の更新リマインドメールが送信されなくなります。',
+  warnStatus: '連絡状況の変更により、この会社のアラートが表示されなくなる場合があります。',
+  warnNotRenewing: 'この会社は、ライセンス切替エラー以外のアラートが表示されなくなります。',
+  warnNoteKept: '保存した記録は、この画面では編集・削除できません。',
+
   noteSaved: '記録を追加しました。',
   recipientEnabled: '宛先をオンにしました。',
   recipientDisabled: '宛先をオフにしました。',
@@ -294,10 +316,10 @@ const vi: Labels = {
   globalSearch: 'Tìm theo tên công ty hoặc email',
   back: 'Về dashboard',
   tabs: {
-    attention: 'Cần xử lý',
+    license: 'Lịch license',
     companies: 'Công ty',
     history: 'Lịch sử gửi',
-    license: 'Lịch license'
+    attention: 'Cảnh báo'
   },
   today: 'Giờ Nhật Bản (JST)',
   all: 'Tất cả',
@@ -318,12 +340,12 @@ const vi: Labels = {
   items: (count) => `${count} mục`,
   licenses: (count) => `${count} license`,
 
-  attentionTitle: 'Việc cần xử lý hôm nay',
+  attentionTitle: 'Cảnh báo hiện tại',
   attentionHint:
-    'Các công ty cần xử lý được sắp xếp theo mức độ khẩn cấp dựa trên hạn hợp đồng và tình trạng gửi mail.',
-  attentionTable: 'Công ty cần xử lý',
-  attentionEmpty: 'Không có công ty nào cần xử lý.',
-  reason: 'Lý do xử lý',
+    'Các công ty có điểm cần lưu ý về hạn hợp đồng, gửi mail hoặc license, xếp theo mức độ khẩn cấp.',
+  attentionTable: 'Công ty có cảnh báo',
+  attentionEmpty: 'Không có công ty nào có cảnh báo.',
+  reason: 'Nội dung cảnh báo',
   company: 'Tên công ty',
   endDate: 'Ngày hết hạn',
   memo: 'Ghi chú',
@@ -520,7 +542,8 @@ const vi: Labels = {
 
   noteHint: 'Ghi lại câu trả lời hoặc yêu cầu của khách hàng.',
   noteEmpty: 'Hãy đổi tình trạng, hoặc nhập ghi chú hay liên kết Slack.',
-  noteStopHint: 'Ghi chú này không tự ngừng mail. Muốn ngừng, hãy tắt người nhận ở màn hình công ty.',
+  noteStopHint:
+    'Ghi chú này không tự ngừng mail. Muốn ngừng, hãy tắt người nhận ở màn hình công ty.',
   slackLink: 'Liên kết tin nhắn Slack (không bắt buộc)',
   slackInvalid: 'Nhập liên kết bắt đầu bằng https://….slack.com/',
   toggleOnTitle: 'Bật người nhận',
@@ -553,6 +576,25 @@ const vi: Labels = {
   cannotResync: 'Không thuộc diện đồng bộ.',
   selectUsers: 'Hãy chọn người dùng.',
   resyncRun: (count) => `Đồng bộ ${count} người`,
+
+  goBack: 'Quay lại',
+  review: 'Kiểm tra lại',
+  confirmTitle: 'Hãy kiểm tra kỹ trước khi thực hiện',
+  confirmCheck: 'Tôi đã kiểm tra các nội dung trên.',
+  warnSendNow: (count) =>
+    `Khi bấm "Gửi mail", mail được gửi ngay tới ${count} địa chỉ của khách hàng.`,
+  warnNoRecall: 'Mail đã gửi thì không thu hồi được.',
+  warnSentToday: 'Hôm nay đã gửi mail cho công ty này rồi. Hãy tránh gửi trùng.',
+  warnResyncNow: (count) => `Khi thực hiện, license của ${count} người bị ghi đè ngay trên Azure.`,
+  warnLosing: (count) =>
+    `${count} người sẽ mất một phần hoặc toàn bộ license hiện có và không dùng được sản phẩm đó nữa.`,
+  warnUnknown: 'Có người dùng không lấy được license hiện tại (hiện dấu "?").',
+  warnNoUndo: 'Không có nút hoàn tác cho thao tác này.',
+  warnRecipientOn: 'Địa chỉ này sẽ nhận các mail nhắc gia hạn từ nay về sau.',
+  warnRecipientOff: 'Địa chỉ này sẽ không nhận mail nhắc gia hạn nữa.',
+  warnStatus: 'Đổi tình trạng liên lạc có thể làm cảnh báo của công ty này không còn hiện.',
+  warnNotRenewing: 'Công ty này sẽ không còn hiện cảnh báo nào, trừ lỗi bật tắt license.',
+  warnNoteKept: 'Ghi chú đã lưu thì không sửa hoặc xóa được trên màn hình này.',
 
   noteSaved: 'Đã thêm ghi chú.',
   recipientEnabled: 'Đã bật người nhận.',

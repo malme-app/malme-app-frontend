@@ -16,7 +16,8 @@ import {
 import { LABELS, Language } from './reminder-mail.i18n';
 import { Tone, todayJst } from './reminder-mail.util';
 
-export const TABS = ['attention', 'companies', 'history', 'license'] as const;
+/** In the order shown; the first one opens by default. */
+export const TABS = ['license', 'companies', 'history', 'attention'] as const;
 export type Tab = (typeof TABS)[number];
 
 export interface Badge {
@@ -53,7 +54,7 @@ export class ReminderMailStore {
   /** Goes up after every change, so each screen loads its data again. */
   readonly version = signal(0);
   // Kept in the address so that reload and the browser's back button work.
-  readonly tab = signal<Tab>('attention');
+  readonly tab = signal<Tab>(TABS[0]);
   readonly companyId = signal<number | null>(null);
 
   private readonly service = inject(ReminderMailService);
@@ -66,7 +67,7 @@ export class ReminderMailStore {
 
   constructor() {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((query) => {
-      this.tab.set(TABS.find((tab) => tab === query.get('tab')) ?? 'attention');
+      this.tab.set(TABS.find((tab) => tab === query.get('tab')) ?? TABS[0]);
       this.companyId.set(Number(query.get('company')) || null);
     });
     this.loadCompanies();
@@ -129,6 +130,15 @@ export class ReminderMailStore {
   }): string {
     const name = [company.companyName, company.departmentName].filter(Boolean).join(' ');
     return name || `ID ${company.companyId}`;
+  }
+
+  findCompany(companyId: number): ReminderCompany | undefined {
+    return this.companies().find((company) => company.companyId === companyId);
+  }
+
+  companyName(companyId: number): string {
+    const company = this.findCompany(companyId);
+    return company ? this.companyLabel(company) : `ID ${companyId}`;
   }
 
   enabledCount(company: { recipients: { enabled: number }[] }): number {

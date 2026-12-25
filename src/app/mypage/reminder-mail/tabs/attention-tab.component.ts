@@ -8,7 +8,7 @@ import { ResendDialogComponent } from '../dialogs/resend-dialog.component';
 import { ReminderMailStore } from '../reminder-mail.store';
 import { TableView } from '../reminder-mail.util';
 
-/** Companies that need work today, most urgent first. */
+/** Companies with an alert, most urgent first. */
 @Component({
   selector: 'app-attention-tab',
   templateUrl: './attention-tab.component.html',

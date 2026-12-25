@@ -49,6 +49,7 @@ import { DateRangePickerComponent } from './mypage/reminder-mail/parts/date-rang
 import { FilterBarComponent } from './mypage/reminder-mail/parts/filter-bar.component';
 import { MonthCalendarComponent } from './mypage/reminder-mail/parts/month-calendar.component';
 import { ViewSwitchComponent } from './mypage/reminder-mail/parts/view-switch.component';
+import { ConfirmStepComponent } from './mypage/reminder-mail/dialogs/confirm-step.component';
 import { DialogTitleComponent } from './mypage/reminder-mail/dialogs/dialog-title.component';
 import { NoteDialogComponent } from './mypage/reminder-mail/dialogs/note-dialog.component';
 import { ResendDialogComponent } from './mypage/reminder-mail/dialogs/resend-dialog.component';
@@ -135,6 +136,7 @@ export function initializeMsal(msalService: MsalService): () => Promise<void> {
     FilterBarComponent,
     MonthCalendarComponent,
     ViewSwitchComponent,
+    ConfirmStepComponent,
     DialogTitleComponent,
     NoteDialogComponent,
     ResendDialogComponent,

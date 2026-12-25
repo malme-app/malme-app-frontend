@@ -168,6 +168,7 @@ export class CompanyDetailComponent {
 
   toggle(recipient: EmailRecipient) {
     const data: ToggleDialogData = {
+      companyId: this.companyId(),
       recipient,
       isLastOn: recipient.enabled === 1 && this.enabledCount() === 1
     };

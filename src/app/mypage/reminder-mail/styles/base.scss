@@ -110,6 +110,14 @@
       background: #f1f5f9;
     }
 
+    &.destructive {
+      background: #b91c1c;
+    }
+
+    &.destructive:hover {
+      background: #991b1b;
+    }
+
     &.small {
       height: 34px;
       padding: 0 12px;

@@ -11,11 +11,25 @@ export abstract class BaseDialog {
   readonly t = this.store.t;
   readonly isBusy = signal(false);
   readonly error = signal('');
+  /** Every change is confirmed on a second step, after its consequences are shown. */
+  readonly isConfirming = signal(false);
+  readonly isChecked = signal(false);
   protected readonly service = inject(ReminderMailService);
   private readonly dialogRef = inject(MatDialogRef);
 
   /** After a 409 the shown data is out of date: dialogs that confirm data load it again. */
   protected onConflict() {}
+
+  review() {
+    this.error.set('');
+    this.isChecked.set(false);
+    this.isConfirming.set(true);
+  }
+
+  back() {
+    this.error.set('');
+    this.isConfirming.set(false);
+  }
 
   /** Loads what the dialog shows. */
   protected load<T>(request: Observable<T>, done: (result: T) => void) {
@@ -41,7 +55,10 @@ export abstract class BaseDialog {
         this.isBusy.set(false);
         this.dialogRef.disableClose = false;
         this.error.set(this.store.errorText(error, this.t().saveError));
-        if (error.status === 409) this.onConflict();
+        if (error.status === 409) {
+          this.isConfirming.set(false);
+          this.onConflict();
+        }
         this.store.refresh();
       }
     });

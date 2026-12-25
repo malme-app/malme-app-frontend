@@ -38,6 +38,10 @@ describe('ReminderMailStore', () => {
     expect(storeAfter(500).state()).toBe('failed');
   });
 
+  it('opens the license schedule first', () => {
+    expect(storeAfter(500).tab()).toBe('license');
+  });
+
   it('is Japanese unless the browser storage asks for Vietnamese', () => {
     expect(storeAfter(500).language()).toBe('ja');
   });
