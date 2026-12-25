@@ -54,9 +54,10 @@
         class="btn outline icon"
         [attr.aria-label]="t().reload"
         [title]="t().reload"
-        (click)="store.refresh()"
+        [attr.aria-busy]="store.reloading()"
+        (click)="store.reload()"
       >
-        <mat-icon>refresh</mat-icon>
+        <mat-icon [class.spinning]="store.reloading()">refresh</mat-icon>
       </button>
     </div>
 

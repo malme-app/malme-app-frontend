@@ -14,6 +14,7 @@ import {
   CompanyDetail,
   CompanyUsers,
   EmailRecipient,
+  MailHistory,
   ReminderMailService
 } from 'src/app/service/reminder-mail.service';
 import { NoteDialogComponent, NoteDialogData } from './dialogs/note-dialog.component';
@@ -34,6 +35,7 @@ interface TimelineItem {
   text: string;
   error?: string | null;
   slackUrl: string | null;
+  mail?: MailHistory;
 }
 
 const TIMELINE_SIZE = 10;
@@ -116,7 +118,8 @@ export class CompanyDetailComponent {
           badge: badge.label,
           by: mail.sentByEmail,
           text: mail.recipients.join(', '),
-          error: mail.errorMessage
+          error: mail.errorMessage,
+          mail
         };
       }),
       ...detail.runs.map((run): TimelineItem => {
@@ -168,6 +171,7 @@ export class CompanyDetailComponent {
 
   toggle(recipient: EmailRecipient) {
     const data: ToggleDialogData = {
+      companyId: this.companyId(),
       recipient,
       isLastOn: recipient.enabled === 1 && this.enabledCount() === 1
     };
@@ -204,7 +208,7 @@ export class CompanyDetailComponent {
     this.requests.add(
       this.service
         .getCompany(companyId)
-        .pipe(takeUntilDestroyed(this.destroyRef))
+        .pipe(this.store.track(), takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: (detail) => this.detail.set(detail),
           error: (error) => {
@@ -217,7 +221,7 @@ export class CompanyDetailComponent {
     this.requests.add(
       this.service
         .getCompanyUsers(companyId)
-        .pipe(takeUntilDestroyed(this.destroyRef))
+        .pipe(this.store.track(), takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: (access) => this.access.set(access),
           error: () => this.accessFailed.set(true)

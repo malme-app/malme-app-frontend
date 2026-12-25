@@ -1,0 +1,18 @@
+<div class="notice confirm" [class.red]="serious()" tabindex="-1" #warning>
+  <strong><mat-icon aria-hidden="true">warning_amber</mat-icon>{{ t().confirmTitle }}</strong>
+  <ul>
+    @for (line of lines(); track line) {
+    <li>{{ line }}</li>
+    }
+  </ul>
+</div>
+<ng-content></ng-content>
+<label class="confirm-check">
+  <input
+    type="checkbox"
+    [checked]="checked()"
+    [disabled]="disabled()"
+    (change)="checked.set(!checked())"
+  />
+  {{ t().confirmCheck }}
+</label>

@@ -10,7 +10,10 @@ describe('NoteDialogComponent', () => {
   function setup() {
     TestBed.configureTestingModule({
       providers: [
-        { provide: ReminderMailStore, useValue: { t: signal(LABELS.ja) } },
+        {
+          provide: ReminderMailStore,
+          useValue: { t: signal(LABELS.ja), companyName: () => 'Test' }
+        },
         { provide: ReminderMailService, useValue: {} },
         { provide: MatDialogRef, useValue: {} },
         { provide: MAT_DIALOG_DATA, useValue: { companyId: 1, status: 'unconfirmed' } }

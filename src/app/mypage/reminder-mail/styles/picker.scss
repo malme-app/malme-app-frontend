@@ -31,25 +31,35 @@
       &.active {
         background: #fff;
         color: #0f172a;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
       }
     }
   }
 
   .filter-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    .label {
+      margin-bottom: 4px;
+      font-size: 12px;
+    }
+
+    .input {
+      height: 36px;
+    }
   }
 
+  // One row on a desktop; the fields wrap when the card gets narrower.
   .field {
     display: block;
+    flex: 1 1 150px;
     min-width: 0;
   }
 
   .wide {
     position: relative;
-    grid-column: span 2;
+    flex: 0 0 290px;
   }
 
   .filter-foot {
@@ -57,8 +67,8 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    padding-top: 12px;
-    border-top: 1px solid #e2e8f0;
+    min-height: 28px;
+    font-size: 13px;
   }
 
   .chip {
@@ -66,7 +76,7 @@
     align-items: center;
     gap: 6px;
     padding: 4px 12px;
-    border: 1px solid #cbd5e1;
+    border: 0;
     border-radius: 999px;
     background: #f1f5f9;
     color: inherit;
@@ -82,7 +92,33 @@
 
   .date-field {
     display: flex;
-    gap: 8px;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .date-button,
+  .date-step {
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      background: #f1f5f9;
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  .date-step {
+    display: grid;
+    flex: 0 0 32px;
+    place-items: center;
+    padding: 0;
+    border-left: 1px solid #e2e8f0;
   }
 
   .date-button {
@@ -90,9 +126,9 @@
     flex: 1;
     align-items: center;
     gap: 8px;
+    padding: 0 0 0 12px;
     overflow: hidden;
     white-space: nowrap;
-    cursor: pointer;
   }
 
   .picker-backdrop {
@@ -115,7 +151,7 @@
     border: 1px solid #e2e8f0;
     border-radius: 12px;
     background: #fff;
-    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
   }
 
   .picker-head {
@@ -232,27 +268,9 @@
     }
   }
 
-  @media (max-width: 900px) {
-    .filter-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
   @media (max-width: 700px) {
-    .filter-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
     .wide {
-      grid-column: auto;
-    }
-
-    .date-field {
-      flex-wrap: wrap;
-    }
-
-    .date-button {
-      flex-basis: 100%;
+      flex: 1 1 100%;
     }
 
     .picker {

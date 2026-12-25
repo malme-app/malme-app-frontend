@@ -8,7 +8,7 @@ import { ResendDialogComponent } from '../dialogs/resend-dialog.component';
 import { ReminderMailStore } from '../reminder-mail.store';
 import { TableView } from '../reminder-mail.util';
 
-/** Companies that need work today, most urgent first. */
+/** Companies with an alert. */
 @Component({
   selector: 'app-attention-tab',
   templateUrl: './attention-tab.component.html',
@@ -48,7 +48,9 @@ export class AttentionTabComponent {
       company: (company) => this.store.companyLabel(company),
       end: (company) => company.expirationDate
     },
-    'reason'
+    'end',
+    // Latest end date first, the same as the company list.
+    true
   );
 
   tone(reason: AttentionReason): string {

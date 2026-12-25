@@ -1,5 +1,34 @@
 <app-dialog-title>{{ t().resyncLicense }}</app-dialog-title>
 <mat-dialog-content>
+  @if (access(); as access) { @if (isConfirming()) {
+  <app-confirm-step
+    [serious]="true"
+    [lines]="warnings(access)"
+    [disabled]="isBusy()"
+    [(checked)]="isChecked"
+  >
+    <p class="box"><strong>{{ companyName }}</strong></p>
+    <div class="change-list">
+      @for (user of selectedUsers(); track user.id) {
+      <div>
+        <span>
+          <strong>{{ user.name || user.email || 'ID ' + user.id }}</strong>
+          <small>{{ user.email }}</small>
+        </span>
+        <span class="row end">
+          <span class="pill grey">{{
+            user.state === 'ok' ? store.licenseLabel(user.licenses) || t().noLicense : '?'
+          }}</span>
+          <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+          <span class="pill" [class.green]="access.roles.length" [class.red]="!access.roles.length">
+            {{ store.licenseLabel(access.roles) || t().noLicense }}
+          </span>
+        </span>
+      </div>
+      }
+    </div>
+  </app-confirm-step>
+  } } @if (!isConfirming()) {
   <p class="muted">{{ t().resyncHint }}</p>
   <p class="box">
     <strong>{{ companyName }}</strong>
@@ -49,22 +78,33 @@
   </div>
   } @else if (!error()) {
   <mat-spinner diameter="32" class="center"></mat-spinner>
-  } @if (error()) {
+  } } @if (error()) {
   <p class="danger" role="alert">{{ error() }}</p>
   }
 </mat-dialog-content>
 <mat-dialog-actions align="end">
+  @if (access(); as access) { @if (isConfirming()) {
+  <button type="button" class="btn outline" [disabled]="isBusy()" (click)="back()">
+    {{ t().goBack }}
+  </button>
+  <button
+    type="button"
+    class="btn destructive"
+    [disabled]="isBusy() || !isChecked()"
+    (click)="submit(access)"
+  >
+    {{ t().resyncRun(selected().size) }}
+  </button>
+  } @else {
   <button type="button" class="btn outline" mat-dialog-close [disabled]="isBusy()">
     {{ t().cancel }}
   </button>
-  @if (access(); as access) {
-  <button
-    type="button"
-    class="btn"
-    [disabled]="isBusy() || !selected().size"
-    (click)="submit(access)"
-  >
-    {{ selected().size ? t().resyncRun(selected().size) : t().selectUsers }}
+  <button type="button" class="btn" [disabled]="!selected().size" (click)="review()">
+    {{ selected().size ? t().review : t().selectUsers }}
+  </button>
+  } } @else {
+  <button type="button" class="btn outline" mat-dialog-close [disabled]="isBusy()">
+    {{ t().cancel }}
   </button>
   }
 </mat-dialog-actions>

@@ -1,5 +1,17 @@
 <app-dialog-title>{{ t().addNote }}</app-dialog-title>
 <mat-dialog-content>
+  @if (isConfirming()) {
+  <app-confirm-step [lines]="warnings()" [disabled]="isBusy()" [(checked)]="isChecked">
+    <dl class="facts">
+      <dt>{{ t().company }}</dt>
+      <dd>{{ companyName }}</dd>
+      <dt>{{ t().contact }}</dt>
+      <dd>{{ t().contacts[data.status] }} → {{ t().contacts[status] }}</dd>
+      <dt>{{ t().memo }}</dt>
+      <dd>{{ note.trim() || t().none }}</dd>
+    </dl>
+  </app-confirm-step>
+  } @else {
   <p class="muted">{{ t().noteHint }}</p>
   <label class="field">
     <span class="label">{{ t().contact }}</span>
@@ -30,11 +42,19 @@
   <p class="danger">{{ t().slackInvalid }}</p>
   } @if (isEmpty) {
   <p class="muted">{{ t().noteEmpty }}</p>
-  } @if (error()) {
+  } } @if (error()) {
   <p class="danger" role="alert">{{ error() }}</p>
   }
 </mat-dialog-content>
 <mat-dialog-actions align="end">
+  @if (isConfirming()) {
+  <button type="button" class="btn outline" [disabled]="isBusy()" (click)="back()">
+    {{ t().goBack }}
+  </button>
+  <button type="button" class="btn" [disabled]="isBusy() || !isChecked()" (click)="submit()">
+    {{ t().save }}
+  </button>
+  } @else {
   <button type="button" class="btn outline" mat-dialog-close [disabled]="isBusy()">
     {{ t().cancel }}
   </button>
@@ -42,8 +62,9 @@
     type="button"
     class="btn"
     [disabled]="isBusy() || !isSlackValid || isEmpty"
-    (click)="submit()"
+    (click)="next()"
   >
-    {{ t().save }}
+    {{ isStatusChanged ? t().review : t().save }}
   </button>
+  }
 </mat-dialog-actions>

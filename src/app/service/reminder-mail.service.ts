@@ -29,6 +29,8 @@ export type MailStatus = 'sending' | 'sent' | 'failed' | 'skipped' | 'no_recipie
 export type RunStatus = 'running' | 'success' | 'partial' | 'failed';
 export type LicenseName = 'FrameWeb' | 'Webdan';
 export type Trigger = 'auto' | 'manual';
+/** "system" is recorded by the page itself; the others were imported from older records. */
+export type MailSource = 'system' | 'log_slack' | 'slack';
 
 export interface EmailRecipient {
   id: number;
@@ -136,6 +138,8 @@ export interface MailHistory {
   errorMessage: string | null;
   sentByEmail: string | null;
   slackUrl: string | null;
+  source: MailSource;
+  sourceLog: string | null;
   createAt: string;
 }
 

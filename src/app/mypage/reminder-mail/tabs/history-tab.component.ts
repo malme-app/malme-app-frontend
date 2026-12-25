@@ -10,7 +10,6 @@ import {
   FilterField,
   FilterValues,
   inRange,
-  isSlackUrl,
   jstDate,
   jstDateTime,
   matches,
@@ -31,7 +30,6 @@ export class HistoryTabComponent {
   readonly store = inject(ReminderMailStore);
   readonly t = this.store.t;
   readonly jstDateTime = jstDateTime;
-  readonly isSlackUrl = isSlackUrl;
   readonly mode = signal<ViewMode>('list');
   readonly range = signal(NO_RANGE);
   readonly values = signal<FilterValues>({});
@@ -64,6 +62,15 @@ export class HistoryTabComponent {
           { value: 'auto', label: t.methodAuto },
           { value: 'manual', label: t.methodManual }
         ]
+      },
+      {
+        key: 'source',
+        label: t.source,
+        options: [
+          { value: 'system', label: t.sources.system },
+          { value: 'log_slack', label: t.sources.log_slack },
+          { value: 'slack', label: t.sources.slack }
+        ]
       }
     ];
   });
@@ -75,7 +82,8 @@ export class HistoryTabComponent {
       (mail) =>
         matches(values['company'], mail.companyName) &&
         matches(values['email'], ...mail.recipients) &&
-        (!values['trigger'] || mail.trigger === values['trigger'])
+        (!values['trigger'] || mail.trigger === values['trigger']) &&
+        (!values['source'] || mail.source === values['source'])
     );
   });
   private readonly inPeriod = computed(() => {
@@ -123,7 +131,8 @@ export class HistoryTabComponent {
       company: (mail) => mail.companyName,
       email: (mail) => mail.recipients.join(', '),
       method: (mail) => mail.sentByEmail ?? '',
-      result: (mail) => this.resultOf(mail)
+      result: (mail) => this.resultOf(mail),
+      source: (mail) => mail.source
     },
     'time',
     true
@@ -175,6 +184,7 @@ export class HistoryTabComponent {
         map((page) => ({ ...page, hasMore: (loaded += page.data.length) < page.total })),
         takeWhile((page) => page.hasMore, true),
         toArray(),
+        this.store.track(),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe({
