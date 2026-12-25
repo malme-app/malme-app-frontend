@@ -152,7 +152,9 @@ export class CompaniesTabComponent {
       next: (company) => company.nextReminderDate,
       last: (company) => company.lastSentAt
     },
-    'end'
+    'end',
+    // Latest end date first, so expired companies are not the first thing on the page.
+    true
   );
 
   toggleTotal(value: string) {
